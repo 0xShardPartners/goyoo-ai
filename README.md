@@ -2,7 +2,7 @@
 
 Landing site for GOYOO AI, an AI-based identity solution by Shard Partners Global Inc.
 
-Live: https://shard-partners.github.io/goyoo-ai/
+Live: https://0xshardpartners.github.io/goyoo-ai/
 
 ## Files
 

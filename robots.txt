@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://shard-partners.github.io/goyoo-ai/sitemap.xml
+Sitemap: https://0xshardpartners.github.io/goyoo-ai/sitemap.xml

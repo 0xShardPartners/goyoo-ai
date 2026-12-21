@@ -343,14 +343,78 @@ function cellColor(v, a = 1) {
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
 // pattern tile as it lives inside the poster (100 poster px per tile)
 const TILE = 100;
-const tileCv = document.createElement('canvas'); tileCv.width = tileCv.height = 200;
-(() => {
-  const x = tileCv.getContext('2d'), c = 200 / N;
-  x.fillStyle = '#0a1022'; x.fillRect(0, 0, 200, 200);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { x.fillStyle = cellColor(CELL[j * N + i]); rr(x, i * c + 1.2, j * c + 1.2, c - 2.4, c - 2.4, 2.5); x.fill(); }
-  x.strokeStyle = 'rgba(34,184,207,.85)'; x.lineWidth = 2; x.strokeRect(1, 1, 198, 198);
-  x.fillStyle = '#34C38F'; x.fillRect(0, 0, 54, 7); x.fillRect(0, 0, 7, 54);
-})();
+// light interference: two fine gratings whose beat forms silk-like bands; the ID's cells nudge the beat
+const TAU = Math.PI * 2;
+const BIT = CELL.map(v => v > 0 ? 1 : 0);
+function bitS(u, v) {
+  const gx = u * N - .5, gy = v * N - .5, ix = Math.floor(gx), iy = Math.floor(gy);
+  let fx = gx - ix, fy = gy - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+  const B = (i, j) => BIT[((j % N + N) % N) * N + ((i % N + N) % N)];
+  return lerp(lerp(B(ix, iy), B(ix + 1, iy), fx), lerp(B(ix, iy + 1), B(ix + 1, iy + 1), fx), fy);
+}
+function interfAt(u, v) {
+  const drape = .55 * Math.sin(TAU * (u + 2 * v)) + .35 * Math.sin(TAU * (2 * u - v) + 1.3) + .22 * Math.sin(TAU * (3 * u + v) + .4);
+  const p1 = 10 * v + drape, p2 = 11 * v + u + drape * .85;
+  const g1 = Math.pow(.5 + .5 * Math.cos(TAU * p1), 14), g2 = Math.pow(.5 + .5 * Math.cos(TAU * p2), 14);
+  const beat = .5 + .5 * Math.cos(TAU * (p1 - p2) + bitS(u, v) * .45);
+  let env = Math.min(1, Math.max(0, (beat - .25) / .75)); env = env * env * (3 - 2 * env); env *= env;
+  return [(g1 + g2) * (.05 + .75 * env), env];
+}
+function paintTile(cv, marks) {
+  const size = cv.width, x = cv.getContext('2d'), im = x.createImageData(size, size), d = im.data;
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const u = (i + .5) / size, v = (j + .5) / size, [ln, env] = interfAt(u, v);
+    const tw = Math.min(1, Math.max(0, (u * .7 + v * .3 - .2) / .6));
+    const lr = lerp(lerp(.30, .55, tw), .88, env), lg = lerp(lerp(.52, .45, tw), .96, env);
+    const k = (j * size + i) * 4;
+    d[k] = Math.min(255, (.02 + lr * ln + .032 * env) * 255);
+    d[k + 1] = Math.min(255, (.035 + lg * ln + .064 * env) * 255);
+    d[k + 2] = Math.min(255, (.085 + ln + .16 * env) * 255);
+    d[k + 3] = Math.min(255, (.68 + .32 * Math.min(1, ln * 1.6 + env * .4)) * 255);
+  }
+  x.putImageData(im, 0, 0);
+  if (marks) { // registration marks at the tile corners; neighbouring tiles complete each other
+    x.strokeStyle = 'rgba(235,242,255,.9)'; x.lineWidth = Math.max(1, size / 110); const a = size * .06;
+    for (const [cx, cy] of [[0, 0], [size, 0], [0, size], [size, size]]) { x.beginPath(); x.moveTo(cx - a, cy); x.lineTo(cx + a, cy); x.moveTo(cx, cy - a); x.lineTo(cx, cy + a); x.stroke(); }
+  }
+}
+const tileCv = document.createElement('canvas'); tileCv.width = tileCv.height = 200; paintTile(tileCv, true);
+const tileArt = document.createElement('canvas'); tileArt.width = tileArt.height = 624; paintTile(tileArt, true);
+const aiv = document.createElement('canvas');
+// the signal across the whole poster, as AI vision sees it: continuous silk bands that follow the artwork
+const posterSig = document.createElement('canvas');
+function paintPosterSig(src) {
+  const sw = 450, sh = 600, sc = 900 / sw;
+  const lo = document.createElement('canvas'); lo.width = 45; lo.height = 60;
+  const lx = lo.getContext('2d'); lx.imageSmoothingQuality = 'high'; lx.drawImage(src, 0, 0, 45, 60);
+  const ld = lx.getImageData(0, 0, 45, 60).data;
+  const lumAt = (X, Y) => { const gx = Math.min(43.999, Math.max(0, X / 20 - .5)), gy = Math.min(58.999, Math.max(0, Y / 20 - .5));
+    const ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, L = (i, j) => { const k = (j * 45 + i) * 4; return (ld[k] * .3 + ld[k + 1] * .59 + ld[k + 2] * .11) / 255; };
+    return lerp(lerp(L(ix, iy), L(ix + 1, iy), fx), lerp(L(ix, iy + 1), L(ix + 1, iy + 1), fx), fy); };
+  posterSig.width = sw; posterSig.height = sh;
+  const x = posterSig.getContext('2d'), im = x.createImageData(sw, sh), d = im.data;
+  const n1 = Math.hypot(.016, 1), k1 = 1 / 9, k2 = k1 * 1.025;
+  for (let j = 0; j < sh; j++) for (let i = 0; i < sw; i++) {
+    const X = (i + .5) * sc, Y = (j + .5) * sc;
+    const drape = clamp(lumAt(X, Y) - .8, -.3, .3) * 150 + 62 * Math.sin(X / 260 + Y / 410) + 46 * Math.sin(Y / 190 - X / 330 + 1.3);
+    const p1 = ((.016 * X + Y) / n1 + drape) * k1, p2 = ((-.016 * X + Y) / n1 + drape * .85) * k2;
+    const g1 = Math.pow(.5 + .5 * Math.cos(TAU * p1), 14), g2 = Math.pow(.5 + .5 * Math.cos(TAU * p2), 14);
+    const beat = .5 + .5 * Math.cos(TAU * (p1 - p2) + bitS((X % TILE) / TILE, (Y % TILE) / TILE) * .45);
+    let env = clamp((beat - .25) / .75); env = env * env * (3 - 2 * env); env *= env;
+    const ln = (g1 + g2) * (.05 + .75 * env), tw = clamp((X / 900 * .7 + Y / 1200 * .3 - .2) / .6);
+    const lr = lerp(lerp(.30, .55, tw), .88, env), lg = lerp(lerp(.52, .45, tw), .96, env), k = (j * sw + i) * 4;
+    d[k] = Math.min(255, (.02 + lr * ln + .032 * env) * 255);
+    d[k + 1] = Math.min(255, (.035 + lg * ln + .064 * env) * 255);
+    d[k + 2] = Math.min(255, (.085 + ln + .16 * env) * 255);
+    d[k + 3] = Math.min(255, (.66 + .34 * Math.min(1, ln * 1.6 + env * .4)) * 255);
+  }
+  x.putImageData(im, 0, 0);
+  x.strokeStyle = 'rgba(235,242,255,.85)'; x.lineWidth = 1; const a = 6;
+  for (let Y = TILE; Y < 1200; Y += TILE) for (let X = TILE; X < 900; X += TILE) {
+    const cx = X / sc, cy = Y / sc; x.beginPath(); x.moveTo(cx - a, cy); x.lineTo(cx + a, cy); x.moveTo(cx, cy - a); x.lineTo(cx, cy + a); x.stroke(); }
+}
+// reveal mask helpers: a soft front that sweeps across, alpha = clamp((front - d) / soft)
+function sweepStops(g, front, soft) { for (let i = 0; i <= 20; i++) { const s = i / 20; g.addColorStop(s, `rgba(0,0,0,${Math.min(1, Math.max(0, (front - s) / soft))})`); } return g; }
 
 /* ------------------------------------------------------------------ artwork: an original exhibition poster */
 const W = 900, H = 1200;
@@ -417,11 +481,13 @@ function composePoster() {
   x.font = `500 18px ${F}`; x.fillStyle = 'rgba(14,18,32,.45)'; x.fillText('LIGHT · SURFACE · MEMORY', 62, 1148);
   // the embedded copy: the same pixels plus a real, faint, repeating ID signal
   const e = embd.getContext('2d'); e.drawImage(orig, 0, 0);
-  const im = e.getImageData(0, 0, W, H), d = im.data, c = TILE / N;
-  for (let y = 0; y < H; y++) { const cj = ((y % TILE) / c) | 0;
-    for (let xx = 0; xx < W; xx++) { const ci = ((xx % TILE) / c) | 0, v = CELL[cj * N + ci] * 1.8, k = (y * W + xx) * 4;
+  const im = e.getImageData(0, 0, W, H), d = im.data, SF = new Float32Array(TILE * TILE);
+  for (let j = 0; j < TILE; j++) for (let i = 0; i < TILE; i++) { const [ln, env] = interfAt((i + .5) / TILE, (j + .5) / TILE); SF[j * TILE + i] = (ln + env * .3 - .22) * 4.5; }
+  for (let y = 0; y < H; y++) { const fj = (y % TILE) * TILE;
+    for (let xx = 0; xx < W; xx++) { const v = SF[fj + xx % TILE], k = (y * W + xx) * 4;
       d[k] += v * .7; d[k + 1] += v; d[k + 2] += v * 1.3; } }
   e.putImageData(im, 0, 0);
+  paintPosterSig(orig);
   cvA.getContext('2d').drawImage(orig, 0, 0);
   cvB.getContext('2d').drawImage(orig, 0, 0);
   const th = $('#thumb').getContext('2d'); th.drawImage(orig, 0, 0, 88, 116);
@@ -497,16 +563,10 @@ function render(t) {
   const build = clamp((t - 11.2) / 1.5), fly = seg(t, 13.0, 13.85);
   if (t > 11.1 && t < 13.9) {
     tbx.clearRect(0, 0, 624, 624);
-    const c = 624 / N;
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const d = ((i + j) / (2 * N - 2)) * .7 + hash(i, j, 5) * .3;
-      const a = clamp((build - d * .75) / .25); if (a <= 0) continue;
-      const sc = .4 + .6 * eout(a), w = (c - 6) * sc;
-      tbx.fillStyle = cellColor(CELL[j * N + i], a);
-      rr(tbx, i * c + c / 2 - w / 2, j * c + c / 2 - w / 2, w, w, 6); tbx.fill();
-    }
-    if (build > .9) { const a = clamp((build - .9) / .1); tbx.strokeStyle = `rgba(34,184,207,${.9 * a})`; tbx.lineWidth = 3; tbx.strokeRect(1.5, 1.5, 621, 621);
-      tbx.fillStyle = `rgba(52,195,143,${a})`; tbx.fillRect(0, 0, 160, 18); tbx.fillRect(0, 0, 18, 160); }
+    tbx.globalCompositeOperation = 'source-over'; tbx.drawImage(tileArt, 0, 0);
+    tbx.globalCompositeOperation = 'destination-in';
+    tbx.fillStyle = sweepStops(tbx.createLinearGradient(0, 0, 624, 624), build * 1.3, .3); tbx.fillRect(0, 0, 624, 624);
+    tbx.globalCompositeOperation = 'source-over';
   }
   // fly: from panel centre (1360, 690) size 312 to the poster's first tile
   const fx = 1060 + 300, fy = 690;
@@ -526,13 +586,10 @@ function render(t) {
   const wave = seg(t, 13.7, 15.0, x => x), strength = 1 - seg(t, 15.2, 16.0);
   if (t > 13.6 && t < 16.1) {
     ovx.clearRect(0, 0, W, H);
-    const nx = W / TILE, ny = H / TILE;
-    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-      const d = (i + j) / (nx + ny - 2);
-      const a = clamp((wave * 1.3 - d) / .3) * strength; if (a <= 0) continue;
-      ovx.globalAlpha = a * .92; ovx.drawImage(tileCv, i * TILE, j * TILE, TILE, TILE);
-    }
-    ovx.globalAlpha = 1; ovDirty = true;
+    ovx.globalAlpha = .92 * strength; ovx.drawImage(posterSig, 0, 0, W, H); ovx.globalAlpha = 1;
+    ovx.globalCompositeOperation = 'destination-in';
+    ovx.fillStyle = sweepStops(ovx.createLinearGradient(0, 0, (W + H) / 2, (W + H) / 2), wave * 1.3, .3); ovx.fillRect(0, 0, W, H);
+    ovx.globalCompositeOperation = 'source-over'; ovDirty = true;
   } else if (ovDirty) { ovx.clearRect(0, 0, W, H); ovDirty = false; }
 
   /* phone */
@@ -690,14 +747,14 @@ function drawView(t, scan2, ent, lk) {
   if (scan2) {
     const gr = seg(t, 20.1, 21.25, x => x), gf = 1 - seg(t, 21.65, 22.2);
     if (gr > 0 && gf > 0) {
-      const nx = W / TILE, ny = H / TILE, maxD = Math.hypot(nx, ny) / 2;
-      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-        const d = Math.hypot(i + .5 - nx / 2, j + .5 - ny / 2) / maxD;
-        const a = clamp((gr * 1.35 - d) / .3) * gf; if (a <= 0) continue;
-        x.globalAlpha = a * .62;
-        x.drawImage(tileCv, (i * TILE - W / 2) * k, (j * TILE - H / 2) * k, TILE * k, TILE * k);
-      }
-      x.globalAlpha = 1;
+      if (aiv.width !== W) { aiv.width = W; aiv.height = H; }
+      const ax2 = aiv.getContext('2d');
+      ax2.globalCompositeOperation = 'source-over'; ax2.clearRect(0, 0, W, H);
+      ax2.drawImage(posterSig, 0, 0, W, H);
+      ax2.globalCompositeOperation = 'destination-in';
+      ax2.fillStyle = sweepStops(ax2.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2), gr * 1.35, .3); ax2.fillRect(0, 0, W, H);
+      ax2.globalCompositeOperation = 'source-over';
+      x.globalAlpha = .62 * gf; x.drawImage(aiv, -W * k / 2, -H * k / 2, W * k, H * k); x.globalAlpha = 1;
     }
   }
   x.restore();
