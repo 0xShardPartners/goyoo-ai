@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 for f in index.html privacy.html; do
   page=""; [ "$f" = "privacy.html" ] && page="privacy.html"
   perl -0pi -e 's#\n<link rel="canonical"[^\n]*##; s#\n<meta property="og:url"[^\n]*##' "$f"
-  perl -0pi -e "s#<meta property=\"og:image\" content=\"[^\"]*\">#<meta property=\"og:image\" content=\"$D/og.png\">#" "$f"
+  perl -0pi -e "s#<meta property=\"og:image\" content=\"[^\"]*\">#<meta property=\"og:image\" content=\"$D/og.png?v=2\">#" "$f"
   perl -0pi -e "s#(<meta name=\"theme-color\"[^\n]*)#\$1\n<link rel=\"canonical\" href=\"$D/$page\">\n<meta property=\"og:url\" content=\"$D/$page\">#" "$f"
 done
 printf 'User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' "$D" > robots.txt
