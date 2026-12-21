@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보처리방침 · GOYOO AI</title>
+<meta name="description" content="GOYOO AI 웹사이트의 개인정보처리방침입니다.">
+<meta name="theme-color" content="#F7F8FA">
+<link rel="canonical" href="https://shard-partners.github.io/goyoo-ai/privacy.html">
+<meta property="og:url" content="https://shard-partners.github.io/goyoo-ai/privacy.html">
+<meta property="og:title" content="개인정보처리방침 · GOYOO AI">
+<meta property="og:image" content="https://shard-partners.github.io/goyoo-ai/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#0E1220; --ink-2:#262D3D; --bg:#F7F8FA; --surface:#fff; --line:#E6E8EC; --line-2:#D9DDE4;
+  --mute:#656B78; --faint:#9CA3AF; --accent:#2E6FD8;
+  --f-sans:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --pad:clamp(20px,3vw,48px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-sans);-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:normal;line-break:strict}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2{text-wrap:balance}
+p,li{text-wrap:pretty}
+[hidden]{display:none !important}
+
+/* header */
+.hdr{position:sticky;top:0;z-index:10;height:72px;padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;
+  background:rgba(247,248,250,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.hdr.is-stuck{border-color:var(--line)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:33px;height:20px;flex:none}
+.logo b{font-weight:800;font-size:19px;letter-spacing:-.02em;white-space:nowrap}
+.logo b i{font-style:normal;color:var(--accent)}
+.hdr__r{display:flex;align-items:center;gap:20px}
+.back{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--ink-2);transition:color .2s}
+.back svg{transition:transform .3s cubic-bezier(.16,1,.3,1)}
+.back:hover{color:var(--accent)}
+.back:hover svg{transform:translateX(-3px)}
+.lang{display:inline-flex;padding:3px;border-radius:999px;background:#EDEFF3}
+.lang button{min-width:38px;height:28px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--mute);transition:background .2s,color .2s}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(14,18,32,.08)}
+
+/* layout */
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--pad)}
+.top{padding-top:clamp(56px,9vw,112px)}
+.top::after{content:"";display:block;height:1px;background:var(--line);margin-top:clamp(40px,5vw,64px)}
+.eyebrow{display:block;font-size:14px;font-weight:600;color:var(--accent);margin-bottom:18px}
+h1{margin:0;font-size:clamp(36px,5vw,60px);font-weight:700;letter-spacing:-.035em;line-height:1.12}
+.lede{max-width:720px;margin:24px 0 0;font-size:clamp(16px,1.3vw,18px);line-height:1.75;color:var(--ink-2)}
+.dates{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:28px;font-size:14px;color:var(--mute)}
+.dates b{font-weight:600;color:var(--ink-2);margin-left:8px}
+
+.body{display:grid;grid-template-columns:240px minmax(0,1fr);gap:clamp(40px,6vw,96px);padding-top:clamp(48px,6vw,80px);padding-bottom:clamp(80px,10vw,140px)}
+.toc{position:sticky;top:104px;align-self:start}
+.toc p{margin:0 0 14px;font-size:12.5px;font-weight:700;color:var(--faint);letter-spacing:.02em}
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.toc a{display:flex;gap:10px;padding:7px 0 7px 16px;margin-left:-1px;border-left:1px solid transparent;font-size:14px;line-height:1.45;color:var(--mute);transition:color .2s,border-color .2s}
+.toc a span{flex:none;width:18px;font-variant-numeric:tabular-nums;color:var(--faint)}
+.toc a:hover{color:var(--ink)}
+.toc a.is-on{color:var(--ink);font-weight:600;border-color:var(--ink)}
+
+.doc{max-width:720px}
+.doc section{padding:0 0 44px;margin:0 0 44px;border-bottom:1px solid var(--line)}
+.doc section:last-of-type{border-bottom:0;margin-bottom:0}
+.doc h2{display:flex;align-items:baseline;gap:14px;margin:0 0 18px;font-size:clamp(20px,1.7vw,23px);font-weight:700;letter-spacing:-.02em;line-height:1.35}
+.doc h2 span{flex:none;font-size:14px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.doc p,.doc li{font-size:16px;line-height:1.8;color:var(--ink-2)}
+.doc p{margin:0 0 12px}
+.doc p:last-child{margin-bottom:0}
+.doc ul{margin:4px 0 12px;padding:0;list-style:none}
+.doc li{position:relative;padding-left:18px;margin:6px 0}
+.doc li::before{content:"";position:absolute;left:2px;top:.8em;width:5px;height:5px;border-radius:50%;background:var(--line-2)}
+.doc a.ext{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+.doc a.ext:hover{text-decoration-color:currentColor}
+.dl{display:grid;grid-template-columns:auto 1fr;margin:6px 0 0;border-top:1px solid var(--line)}
+.dl dt,.dl dd{margin:0;padding:14px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.6}
+.dl dt{max-width:250px;padding-right:28px;font-weight:600;color:var(--mute)}
+.dl dd{color:var(--ink)}
+.card{margin-top:6px;padding:24px 26px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+.card .dl{border-top:0;margin:0}
+.card .dl dt,.card .dl dd{padding:10px 0}
+.card .dl dt{padding-right:28px}
+.card .dl dt:last-of-type,.card .dl dd:last-of-type{border-bottom:0}
+.num{font-variant-numeric:tabular-nums}
+
+/* footer */
+.ft{border-top:1px solid var(--line);padding:28px 0 40px;font-size:13px;line-height:1.6;color:var(--mute)}
+.ft .wrap{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px}
+.ft b{display:block;font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.ft .rows{display:flex;flex-wrap:wrap}
+.ft .rows span{white-space:nowrap}
+.ft .rows span+span::before{content:"";display:inline-block;width:1px;height:10px;margin:0 11px;background:currentColor;opacity:.35;vertical-align:-1px}
+
+@media (max-width:900px){
+  .body{grid-template-columns:1fr}
+  .toc{position:static;padding:22px 24px;border-radius:20px;background:var(--surface);border:1px solid var(--line)}
+  .toc ol{border-left:0;columns:2;column-gap:24px}
+  .toc a{padding:6px 0;border-left:0;margin:0;break-inside:avoid}
+  .toc a.is-on{border:0}
+  .ft .wrap{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:560px){
+  .hdr{height:64px}
+  .logo b{font-size:18px}
+  .back span{display:none}
+  .toc ol{columns:1}
+  .dl{grid-template-columns:1fr}
+  .dl dt{padding:14px 0 0;border-bottom:0}
+  .dl dd{padding-top:4px}
+  .card{padding:18px 20px}
+  .card .dl dt{padding:10px 0 0}
+  .card .dl dd{padding:2px 0 10px}
+  .ft .rows{flex-direction:column}
+  .ft .rows span{white-space:normal}
+  .ft .rows span+span::before{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <a class="logo" href="./" aria-label="GOYOO AI">
+    <svg viewBox="0 0 66 40" fill="none" aria-hidden="true"><circle opacity=".8" cx="20" cy="20" r="20" fill="#2E6FD8"/><circle opacity=".8" cx="46" cy="20" r="20" fill="#22B8CF"/></svg>
+    <b>GOYOO<i> AI</i></b>
+  </a>
+  <div class="hdr__r">
+    <a class="back" href="./"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 7H1.5M6.5 2 1.5 7l5 5"/></svg><span data-ko="홈으로" data-en="Home">홈으로</span></a>
+    <div class="lang" role="group" aria-label="Language"><button data-lang="ko" aria-pressed="true">KO</button><button data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+
+<main>
+<!-- ============================== KOREAN ============================== -->
+<div lang="ko" data-doc="ko">
+  <div class="wrap top">
+    <span class="eyebrow">GOYOO AI</span>
+    <h1>개인정보처리방침</h1>
+    <p class="lede">샤드파트너스글로벌 주식회사(이하 ‘회사’)는 GOYOO AI 웹사이트(이하 ‘사이트’)를 운영하면서 「개인정보 보호법」에 따라 정보주체의 개인정보를 보호하고, 관련 고충을 신속하고 원활하게 처리하기 위해 다음과 같이 개인정보처리방침을 정하여 공개합니다.</p>
+    <div class="dates"><span>시행일<b class="num">2026년 12월 21일</b></span></div>
+  </div>
+
+  <div class="wrap body">
+    <nav class="toc" aria-label="목차">
+      <p>목차</p>
+      <ol>
+        <li><a href="#k1"><span>1</span>처리 목적</a></li>
+        <li><a href="#k2"><span>2</span>처리 항목</a></li>
+        <li><a href="#k3"><span>3</span>보유 기간</a></li>
+        <li><a href="#k4"><span>4</span>파기 절차와 방법</a></li>
+        <li><a href="#k5"><span>5</span>제3자 제공</a></li>
+        <li><a href="#k6"><span>6</span>처리 위탁과 국외 이전</a></li>
+        <li><a href="#k7"><span>7</span>정보주체의 권리</a></li>
+        <li><a href="#k8"><span>8</span>안전성 확보 조치</a></li>
+        <li><a href="#k9"><span>9</span>자동 수집 장치</a></li>
+        <li><a href="#k10"><span>10</span>개인정보 보호책임자</a></li>
+        <li><a href="#k11"><span>11</span>권익침해 구제 방법</a></li>
+        <li><a href="#k12"><span>12</span>방침의 변경</a></li>
+      </ol>
+    </nav>
+
+    <article class="doc">
+      <section id="k1">
+        <h2><span>01</span>개인정보의 처리 목적</h2>
+        <p>회사는 사이트의 ‘문의하기’로 받은 개인정보를 문의 내용을 확인하고 답변하기 위한 목적으로만 처리합니다. 이 목적 외의 용도로는 이용하지 않으며, 목적이 바뀌는 경우 「개인정보 보호법」 제18조에 따라 별도의 동의를 받는 등 필요한 조치를 하겠습니다.</p>
+      </section>
+
+      <section id="k2">
+        <h2><span>02</span>처리하는 개인정보 항목</h2>
+        <dl class="dl">
+          <dt>필수 항목</dt><dd>이메일, 연락처</dd>
+          <dt>문의 내용</dt><dd>제목, 내용, 참고 자료 링크(선택)</dd>
+          <dt>수집 방법</dt><dd>사이트의 문의하기 양식</dd>
+        </dl>
+        <p style="margin-top:16px">사이트에는 회원 가입 기능이 없으며, 위 항목 외의 개인정보는 받지 않습니다. 문의 내용에는 꼭 필요한 경우가 아니라면 개인정보를 적지 않도록 부탁드립니다.</p>
+      </section>
+
+      <section id="k3">
+        <h2><span>03</span>개인정보의 처리 및 보유 기간</h2>
+        <p>문의에 대한 답변을 마친 날로부터 1년 동안 보유한 뒤 지체 없이 파기합니다. 다만 관계 법령에 따라 보존해야 하는 경우에는 해당 법령이 정한 기간 동안 보관합니다.</p>
+      </section>
+
+      <section id="k4">
+        <h2><span>04</span>개인정보의 파기 절차와 방법</h2>
+        <p>보유 기간이 지나거나 처리 목적을 달성한 개인정보는 지체 없이 파기합니다.</p>
+        <ul>
+          <li>전자 파일 형태의 정보는 복구하거나 재생할 수 없는 방법으로 삭제합니다.</li>
+          <li>종이에 출력한 정보는 분쇄하거나 소각합니다.</li>
+        </ul>
+      </section>
+
+      <section id="k5">
+        <h2><span>05</span>개인정보의 제3자 제공</h2>
+        <p>회사는 정보주체의 개인정보를 제3자에게 제공하지 않습니다. 다만 정보주체가 따로 동의한 경우나 법률에 특별한 규정이 있는 경우에는 예외로 합니다.</p>
+      </section>
+
+      <section id="k6">
+        <h2><span>06</span>개인정보 처리 위탁과 국외 이전</h2>
+        <p>회사는 현재 개인정보 처리 업무를 외부에 위탁하지 않으며, 개인정보를 국외로 이전하지 않습니다. 앞으로 위탁하거나 이전하게 되면 수탁자, 위탁 업무의 내용, 이전 국가와 항목 등을 이 방침을 통해 공개하겠습니다.</p>
+      </section>
+
+      <section id="k7">
+        <h2><span>07</span>정보주체의 권리와 행사 방법</h2>
+        <p>정보주체는 회사에 대해 언제든지 다음 권리를 행사할 수 있습니다.</p>
+        <ul>
+          <li>개인정보 열람 요구</li>
+          <li>오류 등이 있을 경우 정정 요구</li>
+          <li>삭제 요구</li>
+          <li>처리정지 요구</li>
+        </ul>
+        <p>아래 개인정보 보호책임자에게 이메일로 요청하시면 지체 없이 조치하겠습니다. 법정대리인이나 위임을 받은 사람을 통해서도 요청할 수 있습니다.</p>
+      </section>
+
+      <section id="k8">
+        <h2><span>08</span>개인정보의 안전성 확보 조치</h2>
+        <ul>
+          <li>개인정보를 다루는 담당자를 최소한으로 지정합니다.</li>
+          <li>개인정보를 보관하는 계정과 기기에 접근 권한을 관리하고 비밀번호를 보호합니다.</li>
+          <li>사이트와 방문자 사이의 전송 구간을 암호화(HTTPS)합니다.</li>
+        </ul>
+      </section>
+
+      <section id="k9">
+        <h2><span>09</span>개인정보 자동 수집 장치의 설치와 운영</h2>
+        <p>사이트는 쿠키를 사용하지 않으며, 방문 분석 도구도 사용하지 않습니다.</p>
+        <p>선택한 언어(한국어 또는 영어)는 방문자의 브라우저 저장소에만 기억되며 회사로 전송되지 않습니다. 브라우저 설정에서 언제든지 지울 수 있습니다.</p>
+        <p>사이트의 글꼴은 공개 저장소(jsDelivr)에서 불러옵니다. 이 과정에서 해당 서비스가 접속에 필요한 일반적인 정보를 처리할 수 있습니다.</p>
+      </section>
+
+      <section id="k10">
+        <h2><span>10</span>개인정보 보호책임자</h2>
+        <p>회사는 개인정보 처리에 관한 업무를 총괄하고, 관련 문의와 불만 처리, 피해 구제를 위해 아래와 같이 개인정보 보호책임자를 지정하고 있습니다.</p>
+        <div class="card">
+          <dl class="dl">
+            <dt>성명</dt><dd>정필원</dd>
+            <dt>직책</dt><dd>공동대표</dd>
+            <dt>이메일</dt><dd><a class="ext" href="mailto:team@shardpartners.com">team@shardpartners.com</a></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section id="k11">
+        <h2><span>11</span>권익침해 구제 방법</h2>
+        <p>개인정보 침해에 대한 신고나 상담이 필요하시면 아래 기관에 문의하실 수 있습니다.</p>
+        <dl class="dl">
+          <dt>개인정보침해신고센터</dt><dd><a class="ext" href="https://privacy.kisa.or.kr" target="_blank" rel="noopener">privacy.kisa.or.kr</a> · 국번 없이 118</dd>
+          <dt>개인정보분쟁조정위원회</dt><dd><a class="ext" href="https://www.kopico.go.kr" target="_blank" rel="noopener">kopico.go.kr</a> · <span class="num">1833-6972</span></dd>
+          <dt>대검찰청</dt><dd><a class="ext" href="https://www.spo.go.kr" target="_blank" rel="noopener">spo.go.kr</a> · 국번 없이 1301</dd>
+          <dt>경찰청</dt><dd><a class="ext" href="https://ecrm.police.go.kr" target="_blank" rel="noopener">ecrm.police.go.kr</a> · 국번 없이 182</dd>
+        </dl>
+      </section>
+
+      <section id="k12">
+        <h2><span>12</span>개인정보처리방침의 변경</h2>
+        <p>이 개인정보처리방침은 2026년 12월 21일부터 적용됩니다. 내용을 추가하거나 바꾸는 경우 시행 7일 전부터 사이트를 통해 알려 드리겠습니다.</p>
+      </section>
+    </article>
+  </div>
+</div>
+
+<!-- ============================== ENGLISH ============================== -->
+<div lang="en" data-doc="en" hidden>
+  <div class="wrap top">
+    <span class="eyebrow">GOYOO AI</span>
+    <h1>Privacy Policy</h1>
+    <p class="lede">Shard Partners Global Inc. (“the Company”) operates the GOYOO AI website (“the Site”). In line with the Personal Information Protection Act of Korea, we publish this policy to protect your personal information and to handle any related concerns quickly and fairly.</p>
+    <div class="dates"><span>Effective date<b class="num">December 21, 2026</b></span></div>
+  </div>
+
+  <div class="wrap body">
+    <nav class="toc" aria-label="Contents">
+      <p>Contents</p>
+      <ol>
+        <li><a href="#e1"><span>1</span>Purpose</a></li>
+        <li><a href="#e2"><span>2</span>Information we collect</a></li>
+        <li><a href="#e3"><span>3</span>Retention</a></li>
+        <li><a href="#e4"><span>4</span>Deletion</a></li>
+        <li><a href="#e5"><span>5</span>Sharing with third parties</a></li>
+        <li><a href="#e6"><span>6</span>Processors and transfers</a></li>
+        <li><a href="#e7"><span>7</span>Your rights</a></li>
+        <li><a href="#e8"><span>8</span>Security</a></li>
+        <li><a href="#e9"><span>9</span>Cookies and storage</a></li>
+        <li><a href="#e10"><span>10</span>Privacy officer</a></li>
+        <li><a href="#e11"><span>11</span>Remedies</a></li>
+        <li><a href="#e12"><span>12</span>Changes</a></li>
+      </ol>
+    </nav>
+
+    <article class="doc">
+      <section id="e1">
+        <h2><span>01</span>Purpose of processing</h2>
+        <p>We use the personal information you submit through the Site’s contact form only to review and answer your inquiry. We do not use it for any other purpose. If the purpose changes, we will take the steps the law requires, including asking for your consent again.</p>
+      </section>
+
+      <section id="e2">
+        <h2><span>02</span>Information we collect</h2>
+        <dl class="dl">
+          <dt>Required</dt><dd>Email address, phone number</dd>
+          <dt>Inquiry</dt><dd>Subject, message, reference links (optional)</dd>
+          <dt>How</dt><dd>The contact form on the Site</dd>
+        </dl>
+        <p style="margin-top:16px">The Site has no user accounts, and we collect nothing beyond the items above. Please avoid including personal information in your message unless it is necessary.</p>
+      </section>
+
+      <section id="e3">
+        <h2><span>03</span>Retention period</h2>
+        <p>We keep your information for one year after we reply to your inquiry and then delete it without delay, unless a law requires us to keep it longer.</p>
+      </section>
+
+      <section id="e4">
+        <h2><span>04</span>How we delete information</h2>
+        <p>Once the retention period ends or the purpose is fulfilled, we delete the information without delay.</p>
+        <ul>
+          <li>Electronic files are erased so that they cannot be recovered.</li>
+          <li>Printed records are shredded or incinerated.</li>
+        </ul>
+      </section>
+
+      <section id="e5">
+        <h2><span>05</span>Sharing with third parties</h2>
+        <p>We do not share your personal information with third parties, except with your separate consent or where the law specifically requires it.</p>
+      </section>
+
+      <section id="e6">
+        <h2><span>06</span>Processors and international transfers</h2>
+        <p>We currently do not outsource the processing of personal information and do not transfer it outside Korea. If this changes, we will update this policy with the processor, the work involved, and the destination country.</p>
+      </section>
+
+      <section id="e7">
+        <h2><span>07</span>Your rights</h2>
+        <p>You may at any time ask us to:</p>
+        <ul>
+          <li>show you the information we hold about you;</li>
+          <li>correct it if it is wrong;</li>
+          <li>delete it;</li>
+          <li>stop processing it.</li>
+        </ul>
+        <p>Email the privacy officer below and we will act without delay. A legal representative or an authorized person may also make the request on your behalf.</p>
+      </section>
+
+      <section id="e8">
+        <h2><span>08</span>Security measures</h2>
+        <ul>
+          <li>We keep the number of people who handle personal information to a minimum.</li>
+          <li>We control access to, and protect the passwords of, the accounts and devices that store it.</li>
+          <li>Traffic between you and the Site is encrypted with HTTPS.</li>
+        </ul>
+      </section>
+
+      <section id="e9">
+        <h2><span>09</span>Cookies and local storage</h2>
+        <p>The Site does not use cookies or visitor analytics.</p>
+        <p>Your language choice (Korean or English) is remembered only in your browser’s storage and is never sent to us. You can clear it at any time in your browser settings.</p>
+        <p>The Site loads its typeface from a public CDN (jsDelivr), which may process the basic connection data needed to deliver it.</p>
+      </section>
+
+      <section id="e10">
+        <h2><span>10</span>Privacy officer</h2>
+        <p>The privacy officer oversees how we handle personal information and responds to related questions, complaints and requests for remedy.</p>
+        <div class="card">
+          <dl class="dl">
+            <dt>Name</dt><dd>정필원</dd>
+            <dt>Title</dt><dd>Co-CEO</dd>
+            <dt>Email</dt><dd><a class="ext" href="mailto:team@shardpartners.com">team@shardpartners.com</a></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section id="e11">
+        <h2><span>11</span>Remedies</h2>
+        <p>To report or seek advice about a privacy violation, you may contact the following Korean authorities.</p>
+        <dl class="dl">
+          <dt>Personal Information Infringement Report Center</dt><dd><a class="ext" href="https://privacy.kisa.or.kr" target="_blank" rel="noopener">privacy.kisa.or.kr</a> · 118</dd>
+          <dt>Personal Information Dispute Mediation Committee</dt><dd><a class="ext" href="https://www.kopico.go.kr" target="_blank" rel="noopener">kopico.go.kr</a> · <span class="num">1833-6972</span></dd>
+          <dt>Supreme Prosecutors’ Office</dt><dd><a class="ext" href="https://www.spo.go.kr" target="_blank" rel="noopener">spo.go.kr</a> · 1301</dd>
+          <dt>Korean National Police Agency</dt><dd><a class="ext" href="https://ecrm.police.go.kr" target="_blank" rel="noopener">ecrm.police.go.kr</a> · 182</dd>
+        </dl>
+      </section>
+
+      <section id="e12">
+        <h2><span>12</span>Changes to this policy</h2>
+        <p>This policy takes effect on December 21, 2026. We will announce any additions or changes on the Site at least seven days before they take effect.</p>
+      </section>
+    </article>
+  </div>
+</div>
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <div>
+      <b data-ko="샤드파트너스글로벌 주식회사" data-en="Shard Partners Global Inc.">샤드파트너스글로벌 주식회사</b>
+      <div class="rows">
+        <span data-ko="공동대표 정필원, 김형근" data-en="Co-CEOs 정필원, 김형근">공동대표 정필원, 김형근</span>
+        <span data-ko="사업자등록번호 683-86-03825" data-en="Business Registration No. 683-86-03825">사업자등록번호 683-86-03825</span>
+        <span data-ko="대전광역시 유성구 어은로42번길 13, 104호" data-en="104, 13 Eoeun-ro 42beon-gil, Yuseong-gu, Daejeon, Republic of Korea">대전광역시 유성구 어은로42번길 13, 104호</span>
+      </div>
+    </div>
+    <span data-ko="© 2026 샤드파트너스글로벌 주식회사. All rights reserved." data-en="© 2026 Shard Partners Global Inc. All rights reserved.">© 2026 샤드파트너스글로벌 주식회사. All rights reserved.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const TITLES = { ko: '개인정보처리방침 · GOYOO AI', en: 'Privacy Policy · GOYOO AI' };
+  let lang = 'ko';
+  try { lang = localStorage.getItem('goyoo-lang') || 'ko'; } catch (e) {}
+  const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'ko') lang = q;
+
+  function setLang(l) {
+    lang = l === 'en' ? 'en' : 'ko';
+    document.documentElement.lang = lang;
+    document.title = TITLES[lang];
+    document.querySelectorAll('[data-doc]').forEach(el => { el.hidden = el.dataset.doc !== lang; });
+    document.querySelectorAll('[data-ko]').forEach(el => { el.textContent = el.dataset[lang]; });
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    try { localStorage.setItem('goyoo-lang', lang); } catch (e) {}
+    watch();
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+  // header hairline once scrolled
+  const hdr = document.getElementById('hdr');
+  const onScroll = () => hdr.classList.toggle('is-stuck', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // highlight the section in view
+  let io;
+  function watch() {
+    if (io) io.disconnect();
+    const doc = document.querySelector(`[data-doc="${lang}"]`);
+    const links = [...doc.querySelectorAll('.toc a')];
+    const map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+    io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove('is-on')); map.get(e.target.id)?.classList.add('is-on'); } });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    doc.querySelectorAll('.doc section').forEach(s => io.observe(s));
+  }
+  setLang(lang);
+})();
+</script>
+</body>
+</html>

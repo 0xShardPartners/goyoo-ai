@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GOYOO AI · AI 기반 아이덴티티 솔루션</title>
+<meta name="description" content="이미지에 사람 눈에 보이지 않는 ID를 새기고, 스마트폰 카메라의 AI 비전으로 읽어 냅니다. 별도의 마커나 QR 코드 없이, 인쇄한 뒤에도 읽힙니다.">
+<meta name="theme-color" content="#0E1220">
+<link rel="canonical" href="https://shard-partners.github.io/goyoo-ai/">
+<meta property="og:url" content="https://shard-partners.github.io/goyoo-ai/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- share preview: run ./set-domain.sh https://your-domain once the domain is fixed (makes og:image absolute, adds canonical) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GOYOO AI">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="GOYOO AI · AI 기반 아이덴티티 솔루션">
+<meta property="og:description" content="이미지에 사람 눈에 보이지 않는 ID를 새기고, 스마트폰 카메라의 AI 비전으로 읽어 냅니다.">
+<meta property="og:image" content="https://shard-partners.github.io/goyoo-ai/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ==========================================================================
+   Tokens (goyoo design system: gray, blue/500, cyan/500, green/400)
+   ========================================================================== */
+:root{
+  --ink:#0E1220; --ink-2:#262D3D; --camera:#07090F;
+  --bg:#F7F8FA; --surface:#FFFFFF; --surface-2:#EDEFF3; --line:#E6E8EC; --line-2:#D9DDE4;
+  --mute:#656B78; --faint:#9CA3AF;
+  --accent:#2E6FD8; --accent-hi:#4C8DFF; --cyan:#22B8CF; --green:#1F9D6B; --green-hi:#34C38F; --amber:#F2B544;
+  --on-dark-muted:rgba(255,255,255,.62); --on-dark-soft:rgba(255,255,255,.82); --edge:rgba(255,255,255,.14);
+  --f-sans:"Pretendard Variable","Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  --pad:clamp(20px,3vw,48px); --max:1200px;
+  --ease-out:cubic-bezier(.16,1,.3,1); --ease-io:cubic-bezier(.76,0,.24,1);
+  --vh:1vh;
+  --img-clean:radial-gradient(70% 80% at 65% 30%,#ffffff 0,#e4e8f1 45%,#aab4c8 100%);
+  --img-sig:linear-gradient(135deg,#12203f,#2e6fd8);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-sans);font-weight:400;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;
+  word-break:keep-all;overflow-wrap:normal;line-break:strict}
+h1,h2,h3,h4{text-wrap:balance}
+p,li{text-wrap:pretty}
+body.is-locked{overflow:hidden}
+[hidden]{display:none !important}
+::selection{background:var(--accent);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+img,svg,canvas{display:block}
+:focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+/* type */
+.eyebrow{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--accent);margin:0 0 22px}
+.h2{font-size:clamp(34px,4.2vw,60px);font-weight:650;letter-spacing:-.04em;line-height:1.16;margin:0}
+.lede{font-size:clamp(16px,1.2vw,18px);line-height:1.78;color:var(--mute);margin:0}
+.note{display:inline-flex;align-items:center;gap:9px;font-size:13.5px;font-weight:500;color:var(--mute);letter-spacing:-.005em}
+.note::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px rgba(242,181,68,.18)}
+.dark .note{color:var(--on-dark-muted)}
+
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px;border-radius:999px;
+  font-size:15.5px;font-weight:600;letter-spacing:-.015em;overflow:hidden;isolation:isolate;transition:color .4s var(--ease-out),border-color .4s,background-color .4s}
+.btn--primary{background:var(--accent);color:#fff}
+.btn--primary::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--accent-hi);transform:translateY(101%);transition:transform .55s var(--ease-out)}
+.btn--primary:hover::before{transform:none}
+.btn--ghost{border:1px solid rgba(255,255,255,.4);color:#fff;background:rgba(7,9,15,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn--ghost:hover{border-color:#fff;background:rgba(255,255,255,.12)}
+.btn svg{transition:transform .5s var(--ease-out)}
+.btn:hover svg{transform:translateX(3px)}
+.btn--sm{height:40px;padding:0 18px;font-size:14px}
+
+.lang{display:inline-flex;align-items:center;height:32px;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:3px;font-size:12px;font-weight:600;transition:border-color .4s}
+.lang button{height:24px;min-width:34px;padding:0 9px;border-radius:999px;color:rgba(255,255,255,.62);transition:background .3s,color .3s}
+.lang button[aria-pressed="true"]{background:#fff;color:var(--ink)}
+.light-ui .lang,.menu-open .hdr .lang{border-color:var(--line-2)}
+.light-ui .lang button,.menu-open .hdr .lang button{color:var(--mute)}
+.light-ui .lang button[aria-pressed="true"],.menu-open .hdr .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* ==========================================================================
+   WebGL layer (hero + footer)
+   ========================================================================== */
+.gl-layer{position:fixed;inset:0;z-index:0;pointer-events:none;will-change:opacity}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+.gl-fallback{position:absolute;inset:0;display:none;background:var(--img-clean)}
+.no-webgl .gl-fallback{display:block}
+.gl-shade{position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(14,18,32,.42) 0%,rgba(14,18,32,0) 16%),
+  linear-gradient(0deg,rgba(14,18,32,.84) 0%,rgba(14,18,32,.4) 28%,rgba(14,18,32,0) 54%)}
+
+/* scanner HUD */
+.scan{position:fixed;left:0;top:0;z-index:4;pointer-events:none;will-change:transform,width,height,opacity;color:#fff}
+.scan .b{position:absolute;width:24px;height:24px;border:0 solid #fff;transition:border-color .4s}
+.scan .b.tl{left:-1px;top:-1px;border-left-width:2px;border-top-width:2px;border-top-left-radius:18px}
+.scan .b.tr{right:-1px;top:-1px;border-right-width:2px;border-top-width:2px;border-top-right-radius:18px}
+.scan .b.bl{left:-1px;bottom:-1px;border-left-width:2px;border-bottom-width:2px;border-bottom-left-radius:18px}
+.scan .b.br{right:-1px;bottom:-1px;border-right-width:2px;border-bottom-width:2px;border-bottom-right-radius:18px}
+.scan.is-read .b{border-color:var(--green-hi)}
+.scan__top{position:absolute;left:0;right:0;bottom:calc(100% + 12px);display:flex;justify-content:space-between;align-items:center;
+  font-size:12.5px;font-weight:600;letter-spacing:-.005em;text-shadow:0 1px 12px rgba(7,9,15,.5)}
+.scan__state{display:inline-flex;align-items:center;gap:8px}
+.scan__state i{width:7px;height:7px;border-radius:50%;background:var(--amber);animation:blink 1.1s steps(2) infinite}
+.scan.is-locked .scan__state i{background:var(--cyan)}
+.scan.is-read .scan__state i{background:var(--green-hi);animation:none}
+@keyframes blink{50%{opacity:.25}}
+.scan__panel{position:absolute;left:calc(100% + 18px);top:0;width:212px;padding:16px 16px 14px;border-radius:16px;
+  background:rgba(12,15,26,.58);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:1px solid var(--edge)}
+.scan.flip .scan__panel{left:auto;right:calc(100% + 18px)}
+.scan__steps{list-style:none;margin:0;padding:0;font-size:13.5px;font-weight:500;color:rgba(255,255,255,.5)}
+.scan__steps li{display:flex;align-items:center;gap:12px;padding:6px 0;transition:color .3s}
+.scan__steps li::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);transition:all .3s}
+.scan__steps li.is-on{color:#fff}
+.scan__steps li.is-on::before{border-color:var(--cyan);background:radial-gradient(circle,var(--cyan) 0 3px,transparent 3.5px)}
+.scan__steps li.is-done{color:#fff}
+.scan__steps li.is-done::before{border-color:var(--green-hi);background:var(--green-hi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2 6 9.1 10 5' fill='none' stroke='%230E1220' stroke-width='1.7'/%3E%3C/svg%3E") center/14px no-repeat}
+.scan__result{margin-top:12px;padding-top:12px;border-top:1px solid var(--edge)}
+.scan__result small{display:flex;justify-content:space-between;font-size:12px;font-weight:500;color:rgba(255,255,255,.55)}
+.scan__result small em{font-style:normal;transition:color .3s}
+.scan.is-read .scan__result small em{color:var(--green-hi)}
+.scan__result b{display:block;margin-top:6px;font-size:19px;font-weight:600;letter-spacing:.03em;color:rgba(255,255,255,.4);transition:color .3s}
+.scan.is-read .scan__result b{color:#fff}
+.scan__cap{display:none;position:absolute;left:0;right:0;top:calc(100% + 12px);text-align:center;font-size:15px;font-weight:600;letter-spacing:.03em;text-shadow:0 1px 14px rgba(7,9,15,.55)}
+
+/* dive titles: dark caption plates for legibility over the signal */
+.dive-titles{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;padding:0 var(--pad)}
+.dive-titles p{grid-area:1/1;margin:0;text-align:center;opacity:0;will-change:opacity,transform}
+.dive-titles span{display:inline;font-weight:600;font-size:clamp(34px,5.4vw,84px);letter-spacing:-.04em;line-height:1.34;color:#fff;
+  background:var(--camera);padding:.04em .34em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:.12em}
+
+/* ==========================================================================
+   Loader
+   ========================================================================== */
+.loader{position:fixed;inset:0;z-index:70;background:var(--ink);color:#fff;pointer-events:none;transition:opacity 1s var(--ease-io),visibility 0s linear 1s}
+.loader.is-done{opacity:0;visibility:hidden}
+.loader__word{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.loader__word span{opacity:.5}
+.loader__row{position:absolute;left:var(--pad);right:var(--pad);bottom:calc(var(--pad) + 14px);display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--on-dark-muted)}
+.loader__row b{color:#fff;font-weight:600}
+.loader__bar{position:absolute;left:var(--pad);right:var(--pad);bottom:var(--pad);height:1px;background:var(--edge)}
+.loader__bar i{position:absolute;inset:0;background:#fff;transform:scaleX(0);transform-origin:left}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+.hdr{position:fixed;top:0;left:0;right:0;z-index:40;height:76px;padding:0 var(--pad);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;color:#fff;transition:color .45s}
+.hdr__bg{position:absolute;inset:0;opacity:0;background:rgba(247,248,250,.82);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);border-bottom:1px solid rgba(14,18,32,.06);transition:opacity .45s}
+.hdr.light-ui,.menu-open .hdr{color:var(--ink)}
+.hdr.light-ui .hdr__bg{opacity:1}
+.logo{position:relative;display:inline-flex;align-items:center;gap:10px;width:max-content}
+.logo__mark{width:33px;height:20px;flex:none;display:block}
+.logo__word{font-weight:800;font-size:19px;letter-spacing:-.02em;line-height:1;white-space:nowrap}
+.logo__word i{font-style:normal;color:var(--accent-hi)}
+.light-ui .logo__word i,.menu-open .hdr .logo__word i{color:var(--accent)}
+.nav{position:relative;display:flex;gap:clamp(22px,2.6vw,40px);font-size:15px;font-weight:500}
+.nav a{position:relative;padding:6px 0;opacity:.72;transition:opacity .3s}
+.nav a:hover,.nav a.is-active{opacity:1}
+.nav a::after{content:"";position:absolute;left:50%;bottom:-2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .4s var(--ease-out)}
+.nav a.is-active::after{transform:scale(1)}
+.hdr__actions{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:14px}
+.hdr .logo,.hdr .nav,.hdr__actions{opacity:0;transform:translateY(-8px);transition:opacity 1s var(--ease-out),transform 1s var(--ease-out)}
+.is-ready .hdr .logo,.is-ready .hdr .nav,.is-ready .hdr__actions{opacity:1;transform:none}
+.is-ready .hdr .nav{transition-delay:.08s}.is-ready .hdr__actions{transition-delay:.16s}
+.menu-btn{display:none;width:32px;height:32px;position:relative}
+.menu-btn i{position:absolute;right:4px;height:1.5px;background:currentColor;border-radius:2px;transition:transform .5s var(--ease-out),top .5s var(--ease-out),width .5s var(--ease-out)}
+.menu-btn i:nth-child(1){top:11px;width:22px}.menu-btn i:nth-child(2){top:19px;width:15px}
+.menu-open .menu-btn i:nth-child(1){top:15px;transform:rotate(45deg);width:20px}
+.menu-open .menu-btn i:nth-child(2){top:15px;transform:rotate(-45deg);width:20px}
+.mmenu{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--ink);padding:100px var(--pad) var(--pad);display:flex;flex-direction:column;justify-content:space-between;
+  clip-path:inset(0 0 100% 0);visibility:hidden;transition:clip-path .8s var(--ease-io),visibility 0s linear .8s}
+.menu-open .mmenu{clip-path:inset(0);visibility:visible;transition:clip-path .8s var(--ease-io)}
+.mmenu nav{display:flex;flex-direction:column}
+.mmenu nav a{display:flex;align-items:baseline;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:clamp(30px,8.4vw,42px);font-weight:600;letter-spacing:-.04em;
+  opacity:0;transform:translateY(24px);transition:opacity .6s var(--ease-out),transform .8s var(--ease-out)}
+.mmenu nav a small{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:0}
+.menu-open .mmenu nav a{opacity:1;transform:none}
+.mmenu__foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+main{position:relative;z-index:2}
+.hero{position:relative;height:calc(var(--vh)*100);min-height:620px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) calc(var(--pad) + 6px);color:#fff}
+.hero__row{display:grid;grid-template-columns:1fr minmax(300px,410px);align-items:end;gap:40px;max-width:1360px;width:100%;margin:0 auto}
+.hero__title{font-size:clamp(46px,6.4vw,104px);font-weight:300;letter-spacing:-.05em;line-height:1.06;margin:0}
+.hero__title .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.hero__title .ln>span{display:block;transform:translateY(108%);transition:transform 1.5s var(--ease-out)}
+.hero__title .ln:nth-child(2)>span{transition-delay:.1s}
+.is-hero-in .hero__title .ln>span{transform:none}
+.hero__side{opacity:0;transform:translateY(16px);transition:opacity 1.2s var(--ease-out) .45s,transform 1.2s var(--ease-out) .45s;padding-bottom:.7em}
+.is-hero-in .hero__side{opacity:1;transform:none}
+.hero__lead{font-size:clamp(17px,1.4vw,21px);font-weight:500;letter-spacing:-.02em;line-height:1.5;margin:0 0 24px}
+.hero__ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero__foot{position:relative;max-width:1360px;width:100%;margin:clamp(28px,4.4vh,52px) auto 0;padding-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:500;color:var(--on-dark-soft)}
+.hero__foot>*{opacity:0;transition:opacity 1s var(--ease-out) .8s}
+.is-hero-in .hero__foot>*{opacity:1}
+.hint{display:inline-flex;align-items:center;gap:10px}
+.hint i{width:18px;height:18px;border:1.5px solid rgba(255,255,255,.7);border-radius:6px;position:relative}
+.hint i::after{content:"";position:absolute;inset:4px;border-radius:2px;background:#fff;animation:pulse 1.8s var(--ease-io) infinite}
+@keyframes pulse{50%{transform:scale(.4);opacity:.5}}
+.rule{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.35);transform:scaleX(0);transform-origin:left;transition:transform 1.6s var(--ease-io) .35s}
+.is-hero-in .hero .rule,.footer.is-in .rule{transform:scaleX(1)}
+.dive{height:calc(var(--vh)*250);pointer-events:none}
+
+/* ==========================================================================
+   Content (light editorial)
+   ========================================================================== */
+.content{position:relative;background:var(--bg)}
+.content::before{content:"";position:absolute;left:0;right:0;top:-30vh;height:30vh;pointer-events:none;background:linear-gradient(180deg,rgba(247,248,250,0),var(--bg))}
+.wrap{max-width:calc(var(--max) + var(--pad)*2);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.sec{position:relative;padding-top:clamp(110px,13vw,190px);padding-bottom:clamp(110px,13vw,190px)}
+.sec + .sec{padding-top:0}
+.head{display:flex;flex-direction:column;align-items:flex-start;margin-bottom:clamp(44px,5vw,72px)}
+.head--center{align-items:center;text-align:center}
+.head--row{flex-direction:row;justify-content:space-between;align-items:flex-end;gap:24px}
+.head .note{margin-top:18px}
+.head--row .note{margin:0 0 10px}
+
+/* S02 About */
+.about{padding-top:clamp(140px,20vh,240px)}
+.statement{margin:0;max-width:1160px;font-size:clamp(25px,3.05vw,46px);font-weight:650;letter-spacing:-.042em;line-height:1.42}
+.statement .sw{color:#C9CED8;transition:color .5s var(--ease-out)}
+.statement .s1 .sw.on{color:var(--ink)}
+.statement .s2 .sw.on{color:#7B8190}
+.st-l{display:inline}
+@media (min-width:1100px){.st-l{display:block}}
+.br{display:none}
+@media (min-width:1180px){.br{display:inline}}
+.compare{position:relative;margin:clamp(64px,8vw,120px) 0 0;aspect-ratio:16/9;border-radius:24px;overflow:hidden;isolation:isolate;background:#dfe3ea;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;--x:50%}
+.compare i{position:absolute;inset:0;background-position:center;background-size:cover}
+.compare .c-clean{background-image:var(--img-clean)}
+.compare .c-sig{background-image:var(--img-sig);clip-path:inset(0 0 0 var(--x))}
+.compare__line{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(14,18,32,.06),0 0 24px rgba(14,18,32,.25);z-index:2}
+.compare__knob{position:absolute;top:50%;left:var(--x);z-index:3;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;display:grid;place-items:center;
+  box-shadow:0 10px 30px -6px rgba(14,18,32,.35),0 0 0 1px rgba(14,18,32,.05);transition:transform .4s var(--ease-out)}
+.compare:hover .compare__knob{transform:scale(1.06)}
+.compare__lab{position:absolute;top:22px;z-index:2;font-size:14px;font-weight:600;letter-spacing:-.01em;color:#fff;text-shadow:0 1px 14px rgba(7,9,15,.45)}
+.compare__lab.l{left:24px}.compare__lab.r{right:24px}
+.compare__cap{display:flex;justify-content:space-between;align-items:baseline;gap:24px;margin-top:20px;font-size:14px;line-height:1.6;color:var(--mute)}
+.compare__cap span:last-child{flex:none;color:var(--faint)}
+
+/* S03 How */
+.how__pair{display:grid;grid-template-columns:repeat(12,1fr);gap:0 var(--pad)}
+.how__item:nth-child(1){grid-column:1 / span 5}
+.how__item:nth-child(2){grid-column:7 / span 6;margin-top:clamp(140px,16vw,240px)}
+.how__label{display:flex;align-items:center;gap:12px;margin:34px 0 14px;font-size:15px;font-weight:600;color:var(--accent)}
+.how__label span:first-child{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 8px;border-radius:999px;background:#E7EEFC;font-size:12.5px}
+.how__item h3{font-size:clamp(28px,2.6vw,40px);font-weight:650;letter-spacing:-.04em;line-height:1.2;margin:0 0 16px}
+.panel{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;isolation:isolate;background:#dfe3ea}
+.panel i.p-img,.panel i.p-sig{position:absolute;inset:0;background-position:center;background-size:cover}
+.panel i.p-img{background-image:var(--img-clean)}
+.panel--embed i.p-img{transform:scale(1.12);transition:transform 2.4s var(--ease-out)}
+.panel--embed.is-in i.p-img{transform:scale(1)}
+.panel i.p-sig{background-image:var(--img-sig);opacity:0}
+.panel--embed.is-in i.p-sig{animation:sigPulse 6.5s var(--ease-io) 1.2s infinite}
+@keyframes sigPulse{0%,12%{opacity:0}34%,62%{opacity:.88}84%,100%{opacity:0}}
+.p-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr)}
+.p-grid i{border-right:1px solid rgba(255,255,255,.5);border-bottom:1px solid rgba(255,255,255,.5);opacity:0;transform:scale(.96);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out);transition-delay:calc(var(--i)*45ms + .4s)}
+.p-grid i:nth-child(4n){border-right:0}.p-grid i:nth-last-child(-n+4){border-bottom:0}
+.panel.is-in .p-grid i{opacity:1;transform:none}
+.p-cap{position:absolute;left:22px;bottom:20px;z-index:2;font-size:14px;font-weight:600;color:#fff;text-shadow:0 1px 14px rgba(7,9,15,.5)}
+/* phone mockup */
+.panel--read{background:#E9ECF1}
+.panel--read i.p-img{filter:blur(18px) saturate(.9);transform:scale(1.2);opacity:.85}
+.phone{position:absolute;left:50%;top:11%;width:47%;aspect-ratio:9/19.2;transform:translateX(-50%) translateY(24px);border-radius:15% / 7%;background:#0B0D13;padding:2.4%;
+  box-shadow:0 50px 90px -30px rgba(14,18,32,.55),0 20px 40px -20px rgba(14,18,32,.35),inset 0 0 0 1.5px #2A2F3B;opacity:0;transition:opacity 1.2s var(--ease-out),transform 1.6s var(--ease-out)}
+.panel.is-in .phone{opacity:1;transform:translateX(-50%)}
+.phone__screen{position:relative;height:100%;border-radius:12.6% / 6%;overflow:hidden;background:var(--img-clean) 62% 40%/260% auto no-repeat}
+.phone__screen::before{content:"";position:absolute;left:50%;top:2.2%;width:30%;height:3.6%;transform:translateX(-50%);border-radius:99px;background:#0B0D13;z-index:3}
+.vf{position:absolute;left:14%;right:14%;top:24%;aspect-ratio:1;z-index:2}
+.vf i{position:absolute;width:20%;height:20%;border:0 solid #fff}
+.vf i:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px;border-top-left-radius:12px}
+.vf i:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px;border-top-right-radius:12px}
+.vf i:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px;border-bottom-left-radius:12px}
+.vf i:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px;border-bottom-right-radius:12px}
+.vf b{position:absolute;left:4%;right:4%;height:2px;top:8%;border-radius:2px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:0}
+.panel.is-in .vf b{animation:vfScan 6s var(--ease-io) .8s infinite}
+@keyframes vfScan{0%{top:8%;opacity:0}6%{opacity:.95}40%{top:92%;opacity:.95}46%,100%{top:92%;opacity:0}}
+.panel.is-in .vf i{animation:vfLock 6s var(--ease-out) .8s infinite}
+@keyframes vfLock{0%,44%{border-color:#fff}50%,92%{border-color:var(--green-hi)}100%{border-color:#fff}}
+.sheet{position:absolute;left:4%;right:4%;bottom:3%;z-index:3;padding:9% 8% 8%;border-radius:22px;background:rgba(255,255,255,.96);color:var(--ink);
+  box-shadow:0 10px 30px -10px rgba(14,18,32,.4);transform:translateY(130%)}
+.panel.is-in .sheet{animation:sheetUp 6s var(--ease-out) .8s infinite}
+@keyframes sheetUp{0%,46%{transform:translateY(130%)}56%,90%{transform:none}97%,100%{transform:translateY(130%)}}
+.sheet__ok{display:flex;align-items:center;gap:8px;font-size:clamp(11px,1vw,14px);font-weight:700;letter-spacing:-.02em}
+.sheet__ok i{width:1.35em;height:1.35em;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2 6 9.1 10 5' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E") center/100% no-repeat}
+.sheet__id{margin:.6em 0 .9em;font-size:clamp(10px,.85vw,12.5px);font-weight:500;color:var(--mute)}
+.sheet__id b{color:var(--ink);font-weight:600}
+.sheet__btn{display:block;text-align:center;padding:.75em 0;border-radius:999px;background:var(--ink);color:#fff;font-size:clamp(9.5px,.8vw,12px);font-weight:600}
+
+.steps{--gap:clamp(36px,4.5vw,72px);display:grid;grid-template-columns:repeat(3,1fr);gap:0 var(--gap);margin-top:clamp(120px,13vw,190px);list-style:none;padding:0}
+.step{position:relative;padding-top:46px}
+.step[data-reveal]{transform:none}
+.step::before{content:"";position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--ink)}
+.step:not(:last-child)::after{content:"";position:absolute;top:4px;left:23px;right:calc(14px - var(--gap));height:1px;background:var(--line-2);
+  transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease-out) calc(var(--d,0s) + .35s)}
+.step.is-in::after{transform:none}
+.step__n{display:block;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--mute);margin-bottom:12px}
+.step h4{font-size:clamp(22px,1.9vw,26px);font-weight:650;letter-spacing:-.04em;margin:0 0 14px}
+.step p{margin:0;color:var(--mute);font-size:16px;line-height:1.75;max-width:32ch}
+
+/* S04 Video */
+.player{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;isolation:isolate;background:#d8dde6;cursor:pointer}
+.player__poster{position:absolute;inset:0;background:var(--img-clean) center/cover;transform:scale(1.03);transition:transform 1.6s var(--ease-out)}
+.player::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,18,32,0) 40%,rgba(14,18,32,.45));pointer-events:none}
+.player:hover .player__poster{transform:scale(1.07)}
+.player__play{position:absolute;left:50%;top:50%;z-index:2;width:clamp(76px,7.4vw,104px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;
+  background:#fff;color:var(--ink);box-shadow:0 20px 50px -12px rgba(14,18,32,.45);transition:transform .6s var(--ease-out)}
+.player__play svg{margin-left:4px}
+.player:hover .player__play{transform:translate(-50%,-50%) scale(1.07)}
+.player__meta{position:absolute;left:28px;right:28px;bottom:24px;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;color:#fff}
+.player__meta b{font-size:clamp(17px,1.6vw,22px);font-weight:650;letter-spacing:-.03em}
+.player__meta .note{color:rgba(255,255,255,.85)}
+.player__msg{position:absolute;left:50%;top:calc(50% + clamp(56px,5.4vw,74px));transform:translateX(-50%);z-index:2;opacity:0;transition:opacity .4s;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;text-shadow:0 1px 12px rgba(7,9,15,.5)}
+.player.is-pending .player__msg{opacity:1}
+.player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:4;background:#000}
+.player.is-playing{cursor:default}
+.player.is-playing .player__play,.player.is-playing .player__meta{opacity:0}
+.player__len{font-size:14px;font-weight:600;padding:5px 10px;border-radius:999px;background:rgba(7,9,15,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+
+/* S05 Principles */
+.pr{display:grid;grid-template-columns:repeat(12,1fr);gap:0 var(--pad)}
+.pr__head{grid-column:1 / span 5}
+.pr__head .sticky{position:sticky;top:calc(50vh - 80px)}
+.pr__list{grid-column:7 / span 6;list-style:none;margin:0;padding:0}
+.pr__list li{display:grid;grid-template-columns:56px 1fr;padding:40px 0 44px;border-top:1px solid var(--line-2)}
+.pr__list li:last-child{border-bottom:1px solid var(--line-2)}
+.pr__idx{font-size:14px;font-weight:600;color:var(--accent);padding-top:9px}
+.pr__list h3{font-size:clamp(24px,2.2vw,32px);font-weight:650;letter-spacing:-.04em;margin:0 0 12px}
+.pr__list p{margin:0;color:var(--mute);font-size:16.5px;line-height:1.75;max-width:44ch}
+
+/* S06 Use cases */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,28px)}
+.case__media{position:relative;aspect-ratio:4/5;border-radius:24px;overflow:hidden;isolation:isolate;cursor:crosshair;
+  background:radial-gradient(120% 70% at 50% 100%,#d9dee6 0,rgba(217,222,230,0) 60%),linear-gradient(180deg,#F1F3F6,#E4E7ED)}
+.case__media::after{content:"";position:absolute;left:18%;right:18%;bottom:12%;height:9%;border-radius:50%;background:radial-gradient(closest-side,rgba(14,18,32,.22),rgba(14,18,32,0));filter:blur(6px);z-index:0}
+.mock{position:absolute;inset:0;display:grid;place-items:center;z-index:1;transition:transform 1.2s var(--ease-out)}
+.case__media:hover .mock{transform:translateY(-6px)}
+.art{position:absolute;overflow:hidden}
+.art i{position:absolute;inset:0;background-position:center;background-size:cover}
+.art i.a-c{background-image:var(--img-clean)}
+.art i.a-s{background-image:var(--img-sig);opacity:0;transition:opacity .35s;
+  -webkit-mask-image:radial-gradient(circle at var(--ax,50%) var(--ay,50%),#000 0 62px,transparent 64px);mask-image:radial-gradient(circle at var(--ax,50%) var(--ay,50%),#000 0 62px,transparent 64px)}
+.case__media:hover .art i.a-s,.case__media.is-auto .art i.a-s{opacity:1}
+.ring{position:absolute;z-index:4;left:var(--mx,50%);top:var(--my,50%);width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;border:2px solid #fff;
+  box-shadow:0 10px 30px -8px rgba(14,18,32,.4),0 0 0 1px rgba(14,18,32,.06);opacity:0;transform:scale(.8);transition:opacity .35s,transform .5s var(--ease-out);pointer-events:none}
+.case__media:hover .ring,.case__media.is-auto .ring{opacity:1;transform:none}
+.m-poster .art i{background-size:240% auto;background-position:28% 34%}
+.m-ticket .art i{background-size:200% auto;background-position:72% 22%}
+.m-pack .art i{background-size:220% auto;background-position:46% 70%}
+.case h3{font-size:22px;font-weight:650;letter-spacing:-.035em;margin:26px 0 10px}
+.case p{margin:0;color:var(--mute);font-size:16px;line-height:1.7}
+.cases__hint{margin:34px 0 0;text-align:center;font-size:14px;color:var(--faint)}
+/* product mockups */
+.m-poster{position:relative;width:56%;aspect-ratio:3/4.15;background:#fff;transform:rotate(-2.5deg);
+  box-shadow:0 40px 60px -26px rgba(14,18,32,.42),0 6px 14px -6px rgba(14,18,32,.2)}
+.m-poster .art{left:7%;right:7%;top:5.5%;height:64%}
+.m-poster b{position:absolute;left:7%;top:74%;font-size:clamp(15px,1.55vw,22px);font-weight:800;letter-spacing:-.05em;line-height:1;color:var(--ink)}
+.m-poster small{position:absolute;left:7%;right:7%;bottom:6%;display:flex;justify-content:space-between;font-size:clamp(6px,.55vw,8px);font-weight:600;letter-spacing:.06em;color:#7B8190}
+.m-ticket{position:relative;width:78%;aspect-ratio:1.85/1;transform:rotate(4deg);filter:drop-shadow(0 30px 28px rgba(14,18,32,.28)) drop-shadow(0 4px 6px rgba(14,18,32,.12))}
+.m-ticket .t{position:absolute;inset:0;border-radius:14px;background:#fff;
+  -webkit-mask:radial-gradient(circle at 72% 0,transparent 10px,#000 10.5px) top/100% 51% no-repeat,radial-gradient(circle at 72% 100%,transparent 10px,#000 10.5px) bottom/100% 51% no-repeat;
+  mask:radial-gradient(circle at 72% 0,transparent 10px,#000 10.5px) top/100% 51% no-repeat,radial-gradient(circle at 72% 100%,transparent 10px,#000 10.5px) bottom/100% 51% no-repeat}
+.m-ticket .art{left:4.5%;top:8%;bottom:8%;width:62%;border-radius:8px}
+.m-ticket .t::after{content:"";position:absolute;left:72%;top:16px;bottom:16px;border-left:1.5px dashed #D3D8E0}
+.m-ticket b{position:absolute;left:76%;top:16%;font-size:clamp(9px,.85vw,12px);font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.25}
+.m-ticket small{position:absolute;left:76%;bottom:15%;font-size:clamp(6px,.55vw,8px);font-weight:600;letter-spacing:.06em;color:#7B8190;line-height:1.6}
+.m-pack{position:relative;width:48%;aspect-ratio:3/4.1;transform:rotate(-1.5deg)}
+.m-pack .face{position:absolute;inset:0;background:#FBFAF7;border-radius:4px 4px 6px 6px;overflow:hidden;
+  box-shadow:0 44px 60px -28px rgba(14,18,32,.45),0 6px 14px -6px rgba(14,18,32,.18),inset -10px 0 18px -12px rgba(14,18,32,.18)}
+.m-pack .lid{position:absolute;left:0;right:0;top:-5%;height:6%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#ECEAE4,#F6F5F1)}
+.m-pack .art{left:0;right:0;top:0;height:56%}
+.m-pack .lbl{position:absolute;left:10%;right:10%;top:62%;bottom:7%;display:flex;flex-direction:column;justify-content:space-between}
+.m-pack .lbl b{font-size:clamp(12px,1.2vw,17px);font-weight:800;letter-spacing:-.04em;line-height:1.1;color:var(--ink)}
+.m-pack .lbl small{font-size:clamp(6px,.55vw,8px);font-weight:600;letter-spacing:.06em;color:#7B8190}
+
+
+/* ==========================================================================
+   Footer (dark, over the signal image)
+   ========================================================================== */
+.footer-start{height:calc(var(--vh)*100)}
+.footer{position:relative;z-index:3;padding:0 var(--pad) var(--pad);margin-top:calc(var(--vh)*-42);min-height:calc(var(--vh)*42);display:flex;flex-direction:column;justify-content:flex-end;color:#fff}
+.footer__in{width:100%}
+.footer::before{content:"";position:absolute;left:0;right:0;top:calc(var(--vh)*-30);bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(14,18,32,0),rgba(14,18,32,.55) 45%,rgba(14,18,32,.86))}
+.footer__in{max-width:1360px;margin:0 auto}
+.footer__grid{position:relative;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:var(--pad);padding-top:32px}
+.footer__brand .logo__word{font-size:clamp(32px,3vw,44px);letter-spacing:-.03em}
+.footer__brand p{margin:14px 0 0;color:var(--on-dark-soft);font-size:15.5px;font-weight:500}
+.footer__links{display:flex;flex-direction:column;gap:12px;font-size:15.5px;font-weight:500}
+.footer__links a{width:max-content;color:var(--on-dark-soft);transition:color .3s}
+.footer__links a:hover{color:#fff}
+.footer__contact{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.footer__contact>span:first-child{font-size:14px;font-weight:600;color:var(--on-dark-muted)}
+.footer__contact a.mail{font-size:clamp(19px,1.7vw,25px);font-weight:600;letter-spacing:-.03em;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:4px;transition:border-color .3s}
+.footer__contact a.mail:hover{border-color:#fff}
+.footer__bar{display:flex;justify-content:space-between;align-items:flex-end;gap:24px 40px;margin-top:clamp(40px,6vh,72px);padding-top:22px;border-top:1px solid var(--edge);color:var(--on-dark-muted);font-size:13px;font-weight:500}
+.footer__bar a:hover{color:#fff}
+.biz{display:flex;flex-direction:column;gap:7px;font-style:normal;line-height:1.55}
+.biz b{font-size:14px;font-weight:600;color:var(--on-dark-soft)}
+.biz__rows{display:flex;flex-wrap:wrap;row-gap:2px}
+.biz__rows>span{white-space:nowrap}
+.biz__rows>span+span::before{content:"";display:inline-block;width:1px;height:10px;margin:0 11px;background:currentColor;opacity:.4;vertical-align:-1px}
+.footer__meta{display:flex;align-items:center;gap:22px;flex:none}
+.footer__legal{font-weight:600;color:var(--on-dark-soft);transition:color .3s}
+.footer [data-st]{opacity:0;transform:translateY(16px);transition:opacity 1s var(--ease-out),transform 1.2s var(--ease-out)}
+.footer.is-in [data-st]{opacity:1;transform:none}
+
+/* reveal system */
+[data-split] .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+[data-split] .w>span{display:inline-block;transform:translateY(110%);transition:transform 1.2s var(--ease-out);transition-delay:calc(var(--i)*55ms)}
+[data-split].is-in .w>span{transform:none}
+[data-reveal]{opacity:0;transform:translateY(28px);transition:opacity 1.2s var(--ease-out),transform 1.4s var(--ease-out);transition-delay:var(--d,0s)}
+[data-reveal].is-in{opacity:1;transform:none}
+
+.grain{position:fixed;inset:-50%;z-index:60;pointer-events:none;opacity:.035;mix-blend-mode:overlay;animation:grain 1.2s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width:1100px){
+  .hdr{grid-template-columns:1fr auto}
+  .nav,.hdr__actions .btn{display:none}
+  .menu-btn{display:block}
+  .scan__panel{display:none}
+  .scan__cap{display:block}
+}
+@media (max-width:900px){
+  .hero__row{grid-template-columns:1fr;gap:22px}
+  .compare{aspect-ratio:4/5}
+  .compare__cap{flex-direction:column;gap:6px}
+  .how__pair{display:block}
+  .how__item + .how__item{margin-top:96px}
+  .steps{grid-template-columns:1fr;gap:0}
+  .step{padding:0 0 52px 40px}
+  .step:last-child{padding-bottom:0}
+  .step::before{top:7px}
+  .step:not(:last-child)::after{top:28px;bottom:2px;left:4px;right:auto;width:1px;height:auto;transform:scaleY(0);transform-origin:top}
+  .step.is-in::after{transform:none}
+  .pr{display:block}
+  .pr__head{margin-bottom:44px}
+  .pr__head .sticky{position:static}
+  .head--row{flex-direction:column;align-items:flex-start}
+  .head--row .note{margin:16px 0 0}
+  .cards{grid-template-columns:1fr;gap:56px}
+  .cases__hint{display:none}
+  .footer{margin-top:0;min-height:0}
+  .footer::before{top:calc(var(--vh)*-16);background:linear-gradient(180deg,rgba(14,18,32,0),rgba(14,18,32,.55) 28%,rgba(14,18,32,.84))}
+  .footer__grid{grid-template-columns:1fr 1fr}
+  .footer__contact{grid-column:1 / -1}
+  .footer__bar{flex-direction:column;align-items:flex-start}
+  .footer__meta{width:100%;justify-content:space-between}
+}
+@media (max-width:560px){
+  .hdr{height:64px}
+  .logo__word{font-size:18px}
+  .hero__foot .hint{display:none}
+  .footer__grid{grid-template-columns:1fr}
+  .biz__rows{flex-direction:column}
+  .biz__rows>span{white-space:normal}
+  .biz__rows>span+span::before{display:none}
+  .m-poster b,.m-pack .lbl b{font-size:4.2vw}
+}
+
+/* ---------- contact modal ---------- */
+html.has-modal{overflow:hidden}
+.cm{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--ink);overflow:hidden}
+.cm::backdrop{background:transparent}
+.cm[open]{display:grid;place-items:center}
+.cm__scrim{position:absolute;inset:0;background:rgba(10,13,22,.46);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .45s var(--ease-out)}
+.cm__panel{position:relative;width:min(640px,calc(100vw - 48px));max-height:calc(100dvh - 48px);display:flex;flex-direction:column;border-radius:28px;background:var(--surface);
+  box-shadow:0 40px 120px -30px rgba(10,13,22,.55),0 0 0 1px rgba(14,18,32,.06);opacity:0;transform:translateY(18px) scale(.985);
+  transition:opacity .45s var(--ease-out),transform .6s var(--ease-out);overflow:hidden}
+.cm.is-open .cm__scrim{opacity:1}
+.cm.is-open .cm__panel{opacity:1;transform:none}
+.cm__x{position:absolute;right:18px;top:18px;z-index:2;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mute);transition:background .3s,color .3s}
+.cm__x:hover{background:var(--surface-2);color:var(--ink)}
+.cm__form{display:flex;flex-direction:column;min-height:0;flex:1}
+.cm__form[hidden]{display:none}
+.cm__head{padding:40px 44px 6px}
+.cm__title{margin:0;font-size:30px;font-weight:700;letter-spacing:-.04em;line-height:1.2}
+.cm__sub{margin:12px 0 0;font-size:15px;line-height:1.7;color:var(--mute);max-width:30em}
+.cm__body{padding:26px 44px 8px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+.cm__foot{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 44px 30px;border-top:1px solid var(--line);background:var(--surface)}
+.f{margin-bottom:22px}
+.f__row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.f__label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink-2)}
+.f__opt{font-size:12.5px;font-weight:500;color:var(--faint)}
+.f__count{font-size:12.5px;font-weight:500;color:var(--faint)}
+.f__help{margin:-3px 0 10px;font-size:13px;line-height:1.6;color:var(--mute)}
+.f__input{display:block;width:100%;height:50px;padding:0 16px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:15.5px;letter-spacing:-.01em;
+  transition:border-color .25s,box-shadow .25s,background .25s;-webkit-appearance:none;appearance:none}
+.f__input::placeholder{color:#A9AFBA}
+.f__input:hover{border-color:#C4CAD4}
+.f__input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(46,111,216,.12)}
+.f__area{height:auto;min-height:148px;padding:14px 16px;line-height:1.65;resize:vertical}
+.f__err{margin:7px 2px 0;min-height:0;font-size:13px;font-weight:500;color:#D2453B}
+.f__err:empty{display:none}
+.f.is-bad .f__input{border-color:#E07A72;background:#FFFBFA}
+.f.is-bad .f__input:focus{box-shadow:0 0 0 4px rgba(210,69,59,.12)}
+.links{display:grid;gap:8px}
+.link{position:relative}
+.link .f__input{padding-right:48px}
+.link.is-bad .f__input{border-color:#E07A72;background:#FFFBFA}
+.link__rm{position:absolute;right:6px;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:10px;display:grid;place-items:center;color:var(--faint);transition:background .25s,color .25s}
+.link__rm:hover{background:var(--surface-2);color:var(--ink)}
+.links__add{display:inline-flex;align-items:center;gap:8px;margin-top:10px;height:36px;padding:0 14px;border-radius:999px;border:1px dashed var(--line-2);font-size:13.5px;font-weight:600;color:var(--accent);transition:border-color .25s,background .25s}
+.links__add:hover{border-color:var(--accent);background:rgba(46,111,216,.05)}
+.links__add[hidden]{display:none}
+.f--check{margin:4px 0 14px}
+.f__consent{margin:10px 0 0 34px;font-size:12.5px}
+.f__consent a{color:var(--ink-2);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+.f__consent a:hover{text-decoration-color:currentColor}
+.check{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.6;color:var(--ink-2);cursor:pointer}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.check i{flex:none;width:22px;height:22px;margin-top:0;border:1.5px solid var(--line-2);border-radius:7px;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.check i svg{opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s var(--ease-out)}
+.check input:checked+i{background:var(--accent);border-color:var(--accent)}
+.check input:checked+i svg{opacity:1;transform:none}
+.check input:focus-visible+i{outline:2px solid var(--accent-hi);outline-offset:2px}
+.f--check.is-bad .check i{border-color:#E07A72}
+.cm__submit{min-width:132px;flex:none}
+.cm__spin{display:none;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:cmSpin .8s linear infinite}
+.cm__submit.is-busy span{opacity:.0}
+.cm__submit.is-busy .cm__spin{display:block;position:absolute}
+@keyframes cmSpin{to{transform:rotate(360deg)}}
+.cm__done{padding:64px 44px 48px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.cm__done[hidden]{display:none}
+.cm__done .cm__sub{margin:12px auto 30px}
+.cm__done b{display:block;margin-top:4px;font-weight:600;color:var(--ink)}
+.cm__check{width:64px;height:64px;border-radius:50%;background:var(--accent);display:grid;place-items:center;margin-bottom:26px;box-shadow:0 14px 34px -10px rgba(46,111,216,.6)}
+@media (max-width:640px){
+  .cm[open]{place-items:end center}
+  .cm__panel{width:100%;max-height:calc(100dvh - 24px);border-radius:24px 24px 0 0;transform:translateY(40px)}
+  .cm__head{padding:30px 22px 4px}
+  .cm__title{font-size:25px;padding-right:44px}
+  .cm__body{padding:22px 22px 6px}
+  .cm__foot{padding:14px 22px calc(18px + env(safe-area-inset-bottom));flex-direction:column-reverse;align-items:stretch;gap:12px}
+  .cm__foot .note{justify-content:center}
+  .cm__submit{width:100%}
+  .f__row{grid-template-columns:1fr;gap:0}
+  .f__input{font-size:16px}
+  .cm__x{right:12px;top:14px}
+  .cm__done{padding:52px 22px calc(36px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}
+}
+</style>
+</head>
+<body class="is-locked">
+
+<div class="gl-layer" id="glLayer" aria-hidden="true">
+  <canvas id="gl"></canvas>
+  <div class="gl-fallback"></div>
+  <div class="gl-shade" id="glShade"></div>
+</div>
+
+<div class="scan" id="scan" aria-hidden="true">
+  <i class="b tl"></i><i class="b tr"></i><i class="b bl"></i><i class="b br"></i>
+  <div class="scan__top"><span data-i18n="scan.label">AI 비전</span><span class="scan__state"><i></i><span id="scanState">찾는 중</span></span></div>
+  <div class="scan__panel">
+    <ol class="scan__steps" id="scanSteps">
+      <li data-i18n="scan.s1">신호 분리</li>
+      <li data-i18n="scan.s2">격자 찾기</li>
+      <li data-i18n="scan.s3">겹쳐 평균</li>
+      <li data-i18n="scan.s4">방향 맞춤</li>
+      <li data-i18n="scan.s5">번호 복원</li>
+    </ol>
+    <div class="scan__result"><small><span data-i18n="scan.idLabel">인식된 ID</span><em id="scanOk">확인 중</em></small><b class="num" id="scanId">1-·········</b></div>
+  </div>
+  <div class="scan__cap num" id="scanCap">1-·········</div>
+</div>
+<div class="dive-titles" aria-hidden="true"><p id="dt1"><span data-i18n="dive.a">보이지 않게 새기고,</span></p><p id="dt2"><span data-i18n="dive.b">AI 비전이 읽어 냅니다.</span></p></div>
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader__word"><div>GOYOO<span> AI</span></div></div>
+  <div class="loader__bar"><i id="loaderBar"></i></div>
+</div>
+
+<!-- S00 Nav -->
+<header class="hdr" id="hdr">
+  <div class="hdr__bg"></div>
+  <a href="#top" class="logo" data-scroll aria-label="GOYOO AI">
+    <svg class="logo__mark" viewBox="0 0 66 40" fill="none" aria-hidden="true">
+      <circle opacity=".8" cx="20" cy="20" r="20" fill="#2E6FD8"/>
+      <circle opacity=".8" cx="46" cy="20" r="20" fill="#22B8CF"/>
+    </svg>
+    <span class="logo__word">GOYOO<i> AI</i></span>
+  </a>
+  <nav class="nav" aria-label="Primary">
+    <a href="#about" data-scroll data-nav="about" data-i18n="nav.about">소개</a>
+    <a href="#how" data-scroll data-nav="how" data-i18n="nav.how">작동 방식</a>
+    <a href="#video" data-scroll data-nav="video" data-i18n="nav.video">영상</a>
+    <a href="#cases" data-scroll data-nav="cases" data-i18n="nav.cases">활용 분야</a>
+    <a href="#contact" data-scroll data-nav="contact" data-i18n="nav.contact">문의</a>
+  </nav>
+  <div class="hdr__actions">
+    <div class="lang" role="group" aria-label="Language"><button data-lang="ko" aria-pressed="true">KO</button><button data-lang="en" aria-pressed="false">EN</button></div>
+    <button type="button" class="btn btn--primary btn--sm" data-contact aria-haspopup="dialog"><span data-i18n="cta.contact">문의하기</span></button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+  </div>
+</header>
+
+<div class="mmenu light-ui" id="mmenu" aria-hidden="true">
+  <nav>
+    <a href="#about" data-scroll style="transition-delay:.12s"><small>01</small><span data-i18n="nav.about">소개</span></a>
+    <a href="#how" data-scroll style="transition-delay:.17s"><small>02</small><span data-i18n="nav.how">작동 방식</span></a>
+    <a href="#video" data-scroll style="transition-delay:.22s"><small>03</small><span data-i18n="nav.video">영상</span></a>
+    <a href="#cases" data-scroll style="transition-delay:.27s"><small>04</small><span data-i18n="nav.cases">활용 분야</span></a>
+    <a href="#contact" data-scroll style="transition-delay:.32s"><small>05</small><span data-i18n="nav.contact">문의</span></a>
+  </nav>
+  <div class="mmenu__foot">
+    <div class="lang" role="group" aria-label="Language"><button data-lang="ko" aria-pressed="true">KO</button><button data-lang="en" aria-pressed="false">EN</button></div>
+    <button type="button" class="btn btn--primary btn--sm" data-contact aria-haspopup="dialog"><span data-i18n="cta.contact">문의하기</span></button>
+  </div>
+</div>
+
+<main id="top">
+  <!-- S01 Hero -->
+  <section class="hero" id="hero">
+    <div class="hero__row">
+      <h1 class="hero__title">
+        <span class="ln"><span data-i18n="hero.h1a">AI 기반</span></span>
+        <span class="ln"><span data-i18n="hero.h1b">아이덴티티 솔루션</span></span>
+      </h1>
+      <div class="hero__side">
+        <p class="hero__lead" data-i18n="hero.lead">투명하고 고유한 ID 발급 및 관리</p>
+        <div class="hero__ctas">
+          <button type="button" class="btn btn--primary" data-contact aria-haspopup="dialog"><span data-i18n="cta.contact">문의하기</span>
+            <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="#fff" stroke-width="1.5"><path d="M0 5h12.5M8.5 1l4 4-4 4"/></svg></button>
+          <a class="btn btn--ghost" href="#video" data-scroll data-autoplay><span data-i18n="cta.video">영상 보기</span>
+            <svg width="10" height="12" viewBox="0 0 10 12" fill="#fff"><path d="M0 0l10 6-10 6z"/></svg></a>
+        </div>
+      </div>
+    </div>
+    <div class="hero__foot">
+      <div class="rule"></div>
+      <span>© 2026 GOYOO AI</span>
+      <span class="hint"><i></i><span data-i18n="hero.hint">이미지 위로 커서를 옮기면 숨은 ID를 읽어 냅니다</span></span>
+      <a href="#about" data-scroll><span data-i18n="hero.scroll">스크롤</span> ↓</a>
+    </div>
+  </section>
+
+  <div class="dive" id="dive"></div>
+
+  <div class="content" id="content">
+    <!-- S02 About -->
+    <section class="sec about" id="about">
+      <div class="wrap">
+        <span class="eyebrow" data-reveal data-i18n="about.eyebrow">GOYOO AI란</span>
+        <p class="statement" id="statement"></p>
+        <figure class="compare" id="compare" data-reveal>
+          <i class="c-clean"></i><i class="c-sig"></i>
+          <span class="compare__lab l" data-i18n="about.left">사람이 보는 이미지</span>
+          <span class="compare__lab r" data-i18n="about.right">AI 비전이 읽는 신호</span>
+          <span class="compare__line"></span>
+          <span class="compare__knob" aria-hidden="true"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="#0E1220" stroke-width="1.6"><path d="M6 1 1 6l5 5M16 1l5 5-5 5"/></svg></span>
+        </figure>
+        <div class="compare__cap" data-reveal><span data-i18n="about.cap">같은 이미지입니다. 오른쪽은 AI 비전이 분리해 낸 신호를 눈에 보이게 강조한 설명용 화면입니다.</span><span data-i18n="about.drag">좌우로 움직여 비교해 보세요</span></div>
+      </div>
+    </section>
+
+    <!-- S03 How it works -->
+    <section class="sec how" id="how">
+      <div class="wrap">
+        <span class="eyebrow" data-reveal data-i18n="how.eyebrow">작동 방식</span>
+        <div class="how__pair">
+          <article class="how__item">
+            <div class="panel panel--embed" data-panel data-reveal>
+              <i class="p-img"></i><i class="p-sig"></i><div class="p-grid" id="pgrid"></div>
+              <span class="p-cap" data-i18n="how.cap1">같은 ID가 타일마다 반복됩니다</span>
+            </div>
+            <div class="how__label"><span>01</span><span data-i18n="how.e1">새기기</span></div>
+            <h3 data-split data-i18n="how.h1">보이지 않게 새깁니다</h3>
+            <p class="lede" data-reveal data-i18n="how.b1">이미지의 밝기와 색을 사람이 알아채기 어려운 만큼만 미세하게 바꿔, 그림 전체에 고유 ID를 넣습니다.</p>
+          </article>
+          <article class="how__item">
+            <div class="panel panel--read" data-panel data-reveal>
+              <i class="p-img"></i>
+              <div class="phone"><div class="phone__screen">
+                <div class="vf"><i></i><i></i><i></i><i></i><b></b></div>
+                <div class="sheet">
+                  <div class="sheet__ok"><i></i><span data-i18n="phone.ok">인식 완료</span></div>
+                  <div class="sheet__id">ID <b class="num" data-id-live>1-·········</b></div>
+                  <span class="sheet__btn" data-i18n="phone.link">연결된 정보 보기</span>
+                </div>
+              </div></div>
+            </div>
+            <div class="how__label"><span>02</span><span data-i18n="how.e2">읽기</span></div>
+            <h3 data-split data-i18n="how.h2">카메라로 읽어 냅니다</h3>
+            <p class="lede" data-reveal data-i18n="how.b2">스마트폰 카메라로 찍으면 기기 안에서 바로 ID를 복원합니다. 위치·각도·크기가 달라도 스스로 찾아 맞춥니다.</p>
+          </article>
+        </div>
+
+        <ol class="steps">
+          <li class="step" data-reveal>
+            <span class="step__n num">01</span>
+            <h4 data-i18n="step.t1">ID 발급</h4>
+            <p data-i18n="step.d1">의미나 개인정보가 없는 고유 번호를 발급합니다.</p>
+          </li>
+          <li class="step" data-reveal style="--d:.15s">
+            <span class="step__n num">02</span>
+            <h4 data-i18n="step.t2">새기기</h4>
+            <p data-i18n="step.d2">이미지에 ID를 넣고, 다시 읽어 본 뒤 통과한 결과만 내보냅니다.</p>
+          </li>
+          <li class="step" data-reveal style="--d:.3s">
+            <span class="step__n num">03</span>
+            <h4 data-i18n="step.t3">읽기 · 관리</h4>
+            <p data-i18n="step.d3">카메라로 읽은 ID로 연결된 정보를 확인하고 관리합니다.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- S04 Video -->
+    <section class="sec video" id="video">
+      <div class="wrap">
+        <div class="head head--center">
+          <span class="eyebrow" data-reveal data-i18n="video.eyebrow">영상</span>
+          <h2 class="h2" data-split data-i18n="video.h2">GOYOO AI 소개 영상</h2>
+        </div>
+        <div class="player" id="player" data-reveal role="button" tabindex="0" aria-label="Play video">
+          <div class="player__poster"></div>
+          <div class="player__play"><svg width="22" height="26" viewBox="0 0 22 26" fill="currentColor"><path d="M0 0l22 13L0 26z"/></svg></div>
+          <div class="player__msg" data-i18n="video.pending">영상 URL이 확정되면 여기서 재생됩니다</div>
+          <div class="player__meta"><b data-i18n="video.h2">GOYOO AI 소개 영상</b><span class="player__len num" id="videoLen" hidden>0:36</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- S05 Principles -->
+    <section class="sec" id="principles">
+      <div class="wrap pr">
+        <div class="pr__head"><div class="sticky">
+          <span class="eyebrow" data-reveal data-i18n="pr.eyebrow">원칙</span>
+          <h2 class="h2" data-split data-i18n="pr.h2">설계 원칙</h2>
+        </div></div>
+        <ol class="pr__list">
+          <li data-reveal><span class="pr__idx">01</span><div><h3 data-i18n="pr.t1">눈에 띄지 않게</h3><p data-i18n="pr.d1">신호를 그림 전체에 아주 얇게 퍼뜨리고, 밝기와 색의 여러 성분에 나누어 넣습니다.</p></div></li>
+          <li data-reveal><span class="pr__idx">02</span><div><h3 data-i18n="pr.t2">인쇄해도, 어떻게 찍어도</h3><p data-i18n="pr.d2">종이에 인쇄해 다시 찍어도, 각도·크기·방향이 달라도 읽힙니다.</p></div></li>
+          <li data-reveal><span class="pr__idx">03</span><div><h3 data-i18n="pr.t3">잘못 읽지 않게</h3><p data-i18n="pr.d3">검증을 통과한 번호만 결과로 인정해, 잘못된 번호가 나올 가능성을 낮게 유지합니다.</p></div></li>
+          <li data-reveal><span class="pr__idx">04</span><div><h3 data-i18n="pr.t4">투명한 ID</h3><p data-i18n="pr.d4">번호 자체에는 의미나 개인정보가 없습니다. 번호가 가리키는 정보는 서버에서 따로 관리합니다.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- S06 Use cases -->
+    <section class="sec cases" id="cases">
+      <div class="wrap">
+        <div class="head head--row">
+          <h2 class="h2" data-split data-i18n="cases.h2">활용 분야</h2>
+        </div>
+        <div class="cards">
+          <article class="case" data-reveal>
+            <div class="case__media" data-scanme>
+              <div class="mock"><div class="m-poster"><div class="art"><i class="a-c"></i><i class="a-s"></i></div><b>SEOUL<br>LIGHT 26</b><small><span>EXHIBITION</span><span>04.11 ~ 05.30</span></small></div></div>
+              <div class="ring"></div>
+            </div>
+            <h3 data-i18n="cases.t1">인쇄물 · 포스터</h3>
+            <p data-i18n="cases.d1">포스터, 브로슈어 같은 인쇄물에 ID를 넣어 카메라로 바로 연결합니다.</p>
+          </article>
+          <article class="case" data-reveal style="--d:.08s">
+            <div class="case__media" data-scanme>
+              <div class="mock"><div class="m-ticket"><div class="t"></div><div class="art"><i class="a-c"></i><i class="a-s"></i></div><b>ADMIT<br>ONE</b><small>A 12<br>NO. 000128</small></div></div>
+              <div class="ring"></div>
+            </div>
+            <h3 data-i18n="cases.t2">카드 · 굿즈</h3>
+            <p data-i18n="cases.d2">카드, 티켓, 굿즈마다 고유 ID를 발급하고 관리합니다.</p>
+          </article>
+          <article class="case" data-reveal style="--d:.16s">
+            <div class="case__media" data-scanme>
+              <div class="mock"><div class="m-pack"><div class="lid"></div><div class="face"><div class="art"><i class="a-c"></i><i class="a-s"></i></div><div class="lbl"><b>Honey<br>Citron Tea</b><small>NET WT 500G</small></div></div></div></div>
+              <div class="ring"></div>
+            </div>
+            <h3 data-i18n="cases.t3">패키지 · 라벨</h3>
+            <p data-i18n="cases.d3">디자인을 바꾸지 않고 패키지와 라벨에 식별 정보를 더합니다.</p>
+          </article>
+        </div>
+        <p class="cases__hint" data-reveal data-i18n="cases.hint">이미지 위에 커서를 올리면 AI 비전이 읽는 신호가 보입니다</p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- S09 Footer -->
+  <div class="footer-start" id="footerStart"></div>
+  <footer class="footer dark" id="contact">
+    <div class="footer__in">
+      <div class="footer__grid">
+        <div class="rule"></div>
+        <div class="footer__brand" data-st style="transition-delay:.1s"><span class="logo__word">GOYOO<i> AI</i></span><p data-i18n="foot.tag">AI 기반 아이덴티티 솔루션</p></div>
+        <nav class="footer__links" data-st style="transition-delay:.2s" aria-label="Footer">
+          <a href="#about" data-scroll data-i18n="nav.about">소개</a>
+          <a href="#how" data-scroll data-i18n="nav.how">작동 방식</a>
+          <a href="#video" data-scroll data-i18n="nav.video">영상</a>
+          <a href="#cases" data-scroll data-i18n="nav.cases">활용 분야</a>
+        </nav>
+        <div class="footer__contact" data-st style="transition-delay:.3s">
+          <span data-i18n="nav.contact">문의</span>
+          <a class="mail" data-mail data-mail-text>team@shardpartners.com</a>
+        </div>
+      </div>
+      <div class="footer__bar" data-st style="transition-delay:.4s">
+        <address class="biz">
+          <b data-i18n="biz.name">샤드파트너스글로벌 주식회사</b>
+          <span class="biz__rows"><span data-i18n="biz.ceo">공동대표 정필원, 김형근</span><span data-i18n="biz.brn">사업자등록번호 683-86-03825</span><span data-i18n="biz.addr">대전광역시 유성구 어은로42번길 13, 104호</span></span>
+          <span data-i18n="biz.copy">© 2026 샤드파트너스글로벌 주식회사. All rights reserved.</span>
+        </address>
+        <div class="footer__meta">
+          <a class="footer__legal" href="privacy.html" data-i18n="foot.privacy">개인정보처리방침</a>
+          <div class="lang" role="group" aria-label="Language"><button data-lang="ko" aria-pressed="true">KO</button><button data-lang="en" aria-pressed="false">EN</button></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<div class="grain" id="grain" aria-hidden="true"></div>
+
+<dialog class="cm" id="contactModal" aria-labelledby="cmTitle">
+  <div class="cm__scrim" data-cm-close></div>
+  <div class="cm__panel">
+    <button type="button" class="cm__x" data-cm-close data-i18n-aria="cm.close" aria-label="닫기"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 1l12 12M13 1 1 13"/></svg></button>
+
+    <form class="cm__form" id="cmForm" novalidate>
+      <header class="cm__head">
+        <h2 class="cm__title" id="cmTitle" data-i18n="cm.title">문의하기</h2>
+        <p class="cm__sub" data-i18n="cm.sub">도입, 제휴, 기술에 관한 문의를 남겨 주시면 확인 후 이메일로 답변드립니다.</p>
+      </header>
+
+      <div class="cm__body">
+        <div class="f" data-field="subject">
+          <label class="f__label" for="cmSubject"><span data-i18n="cm.subject">제목</span></label>
+          <input class="f__input" id="cmSubject" name="subject" type="text" maxlength="100" autocomplete="off" required data-i18n-ph="cm.subjectPh" placeholder="문의 제목을 입력해 주세요">
+          <p class="f__err" aria-live="polite"></p>
+        </div>
+
+        <div class="f" data-field="message">
+          <label class="f__label" for="cmMessage"><span data-i18n="cm.message">내용</span><span class="f__count num" id="cmCount">0 / 3000</span></label>
+          <textarea class="f__input f__area" id="cmMessage" name="message" rows="6" maxlength="3000" required data-i18n-ph="cm.messagePh" placeholder="궁금하신 점이나 검토 중인 활용 방안을 자유롭게 적어 주세요"></textarea>
+          <p class="f__err" aria-live="polite"></p>
+        </div>
+
+        <div class="f" data-field="links">
+          <div class="f__label"><span data-i18n="cm.links">참고 자료 링크</span><span class="f__opt" data-i18n="cm.optional">선택</span></div>
+          <p class="f__help" data-i18n="cm.linksHelp">파일은 구글 드라이브 같은 공유 링크로 보내 주세요. 최대 3개까지 넣을 수 있습니다.</p>
+          <div class="links" id="cmLinks"></div>
+          <button type="button" class="links__add" id="cmAddLink"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 1v10M1 6h10"/></svg><span data-i18n="cm.addLink">링크 추가</span></button>
+          <p class="f__err" aria-live="polite"></p>
+        </div>
+
+        <div class="f__row">
+          <div class="f" data-field="email">
+            <label class="f__label" for="cmEmail"><span data-i18n="cm.email">이메일</span></label>
+            <input class="f__input" id="cmEmail" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120" required placeholder="name@company.com">
+            <p class="f__err" aria-live="polite"></p>
+          </div>
+          <div class="f" data-field="phone">
+            <label class="f__label" for="cmPhone"><span data-i18n="cm.phone">연락처</span></label>
+            <input class="f__input" id="cmPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" required placeholder="010-1234-5678">
+            <p class="f__err" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="f f--check" data-field="agree">
+          <label class="check"><input type="checkbox" id="cmAgree" name="agree" required><i aria-hidden="true"><svg width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4.5 4 7.5 10 1"/></svg></i><span data-i18n="cm.agree">문의 답변을 위해 이메일과 연락처를 수집하고 이용하는 데 동의합니다.</span></label>
+          <p class="f__help f__consent"><span data-i18n="cm.agreeInfo">수집 항목: 이메일, 연락처 · 이용 목적: 문의 확인과 답변 · 보유 기간: 답변 완료 후 1년. 동의하지 않을 수 있으며, 이 경우 문의를 보낼 수 없습니다.</span> <a href="privacy.html" target="_blank" rel="noopener" data-i18n="cm.agreeMore">자세히 보기</a></p>
+          <p class="f__err" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <footer class="cm__foot">
+        <span class="note" id="cmTbd" data-i18n="cm.tbd">전송 연결 전 · 지금은 실제로 보내지지 않습니다</span>
+        <button type="submit" class="btn btn--primary cm__submit" id="cmSubmit"><span data-i18n="cm.submit">보내기</span><i class="cm__spin" aria-hidden="true"></i></button>
+      </footer>
+    </form>
+
+    <div class="cm__done" id="cmDone" hidden>
+      <div class="cm__check" aria-hidden="true"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10.5 9 17.5 24 2.5"/></svg></div>
+      <h2 class="cm__title" data-i18n="cm.doneTitle">문의가 접수되었습니다</h2>
+      <p class="cm__sub"><span data-i18n="cm.doneBody">남겨 주신 이메일로 답변드리겠습니다.</span> <b id="cmDoneEmail"></b></p>
+      <button type="button" class="btn btn--primary btn--sm" data-cm-close><span data-i18n="cm.close">닫기</span></button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+/* Config: fill these in when confirmed */
+const CONFIG = {
+  videoSrc: 'video/index.html',     // the 36-second HTML intro video (video/ folder next to this page)
+  youtubeId: '',                    // optional: a YouTube id takes priority over videoSrc
+  email: 'team@shardpartners.com',  // contact address shown in the footer
+  contactEndpoint: '',              // POST URL for the contact form (JSON body). Empty: the form only shows the success screen
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOut = t => 1 - Math.pow(1 - t, 3);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const coarse = matchMedia('(pointer: coarse)').matches;
+const root = document.documentElement;
+
+/* IDs: version prefix + 9 chars of Crockford base32 (no I, L, O, U) */
+const ALPH = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const PLACE = '1-·········';
+const makeId = () => { let s = ''; const a = new Uint8Array(9); crypto.getRandomValues(a); a.forEach(v => s += ALPH[v & 31]); return '1-' + s; };
+const PAGE_ID = makeId();
+function decodeText(el, final, dur = 600) {
+  el.textContent = final;
+  if (el.animate) el.animate([{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }], { duration: dur, easing: 'cubic-bezier(.16,1,.3,1)' });
+}
+
+/* =========================================================================
+   i18n
+   ========================================================================= */
+const I18N = {
+  ko: {
+    'nav.about': '소개', 'nav.how': '작동 방식', 'nav.video': '영상', 'nav.cases': '활용 분야', 'nav.contact': '문의',
+    'cta.contact': '문의하기', 'cta.video': '영상 보기',
+    'hero.h1a': 'AI 기반', 'hero.h1b': '아이덴티티 솔루션', 'hero.lead': '투명하고 고유한 ID 발급 및 관리',
+    'hero.hint': '이미지 위로 커서를 옮기면 숨은 ID를 읽어 냅니다', 'hero.scroll': '스크롤',
+    'dive.a': '보이지 않게 새기고,', 'dive.b': 'AI 비전이 읽어 냅니다.',
+    'scan.label': 'AI 비전', 'scan.s1': '신호 분리', 'scan.s2': '격자 찾기', 'scan.s3': '겹쳐 평균', 'scan.s4': '방향 맞춤', 'scan.s5': '번호 복원',
+    'scan.search': '찾는 중', 'scan.lock': '격자 고정', 'scan.read': '인식 완료', 'scan.idLabel': '인식된 ID', 'scan.wait': '확인 중', 'scan.ok': '검증 완료',
+    'about.eyebrow': 'GOYOO AI란',
+    'about.s1': '이미지에 사람 눈에 보이지 않는 AI 아이덴티티를 새기고\n스마트폰 카메라에 담겨진 AI 비전을 통해 읽어 냅니다.',
+    'about.s2': '별도의 마커나 QR 코드 없이, 종이에 인쇄한 뒤에도 읽힙니다.',
+    'about.left': '사람이 보는 이미지', 'about.right': 'AI 비전이 읽는 신호',
+    'about.cap': '같은 이미지입니다. 오른쪽은 AI 비전이 분리해 낸 신호를\n눈에 보이게 강조한 설명용 화면입니다.', 'about.drag': '좌우로 움직여 비교해 보세요',
+    'how.eyebrow': '작동 방식', 'how.cap1': '같은 ID가 타일마다 반복됩니다',
+    'how.e1': '새기기', 'how.h1': '보이지 않게 새깁니다', 'how.b1': '이미지의 밝기와 색을\n사람이 알아채기 어려운 만큼만 미세하게 바꿔,\n그림 전체에 고유 ID를 넣습니다.',
+    'how.e2': '읽기', 'how.h2': '카메라로 읽어 냅니다', 'how.b2': '스마트폰 카메라로 찍으면 기기 안에서 바로 ID를 복원합니다.\n위치·각도·크기가 달라도 스스로 찾아 맞춥니다.',
+    'phone.ok': '인식 완료', 'phone.link': '연결된 정보 보기',
+    'step.t1': 'ID 발급', 'step.d1': '의미나 개인정보가 없는\n고유 번호를 발급합니다.',
+    'step.t2': '새기기', 'step.d2': '이미지에 ID를 넣고, 다시 읽어 본 뒤\n통과한 결과만 내보냅니다.',
+    'step.t3': '읽기 · 관리', 'step.d3': '카메라로 읽은 ID로\n연결된 정보를 확인하고 관리합니다.',
+    'video.eyebrow': '영상', 'video.h2': 'GOYOO AI 소개 영상', 'video.pending': '영상 URL이 확정되면 여기서 재생됩니다',
+    'pr.eyebrow': '원칙', 'pr.h2': '설계 원칙',
+    'pr.t1': '눈에 띄지 않게', 'pr.d1': '신호를 그림 전체에 아주 얇게 퍼뜨리고,\n밝기와 색의 여러 성분에 나누어 넣습니다.',
+    'pr.t2': '인쇄해도, 어떻게 찍어도', 'pr.d2': '종이에 인쇄해 다시 찍어도,\n각도·크기·방향이 달라도 읽힙니다.',
+    'pr.t3': '잘못 읽지 않게', 'pr.d3': '검증을 통과한 번호만 결과로 인정해,\n잘못된 번호가 나올 가능성을 낮게 유지합니다.',
+    'pr.t4': '투명한 ID', 'pr.d4': '번호 자체에는 의미나 개인정보가 없습니다.\n번호가 가리키는 정보는 서버에서 따로 관리합니다.',
+    'cases.h2': '활용 분야',
+    'cases.hint': '이미지 위에 커서를 올리면 AI 비전이 읽는 신호가 보입니다',
+    'cases.t1': '인쇄물 · 포스터', 'cases.d1': '포스터, 브로슈어 같은 인쇄물에 ID를 넣어\n카메라로 바로 연결합니다.',
+    'cases.t2': '카드 · 굿즈', 'cases.d2': '카드, 티켓, 굿즈마다\n고유 ID를 발급하고 관리합니다.',
+    'cases.t3': '패키지 · 라벨', 'cases.d3': '디자인을 바꾸지 않고\n패키지와 라벨에 식별 정보를 더합니다.',
+    'foot.tag': 'AI 기반 아이덴티티 솔루션', 'foot.privacy': '개인정보처리방침',
+    'biz.name': '샤드파트너스글로벌 주식회사', 'biz.ceo': '공동대표 정필원, 김형근', 'biz.brn': '사업자등록번호 683-86-03825',
+    'biz.addr': '대전광역시 유성구 어은로42번길 13, 104호', 'biz.copy': '© 2026 샤드파트너스글로벌 주식회사. All rights reserved.',
+    'meta.title': 'GOYOO AI · AI 기반 아이덴티티 솔루션',
+    'cm.title': '문의하기', 'cm.sub': '도입, 제휴, 기술에 관한 문의를 남겨 주시면 확인 후 이메일로 답변드립니다.',
+    'cm.subject': '제목', 'cm.subjectPh': '문의 제목을 입력해 주세요',
+    'cm.message': '내용', 'cm.messagePh': '궁금하신 점이나 검토 중인 활용 방안을 자유롭게 적어 주세요',
+    'cm.links': '참고 자료 링크', 'cm.optional': '선택', 'cm.linksHelp': '파일은 구글 드라이브 같은 공유 링크로 보내 주세요. 최대 3개까지 넣을 수 있습니다.',
+    'cm.addLink': '링크 추가', 'cm.linkPh': 'https://drive.google.com/…', 'cm.removeLink': '링크 삭제',
+    'cm.email': '이메일', 'cm.phone': '연락처',
+    'cm.agree': '문의 답변을 위해 이메일과 연락처를 수집하고 이용하는 데 동의합니다.',
+    'cm.agreeInfo': '수집 항목: 이메일, 연락처 · 이용 목적: 문의 확인과 답변 · 보유 기간: 답변 완료 후 1년.\n동의하지 않을 수 있으며, 이 경우 문의를 보낼 수 없습니다.', 'cm.agreeMore': '자세히 보기',
+    'cm.tbd': '전송 연결 전 · 지금은 실제로 보내지지 않습니다', 'cm.submit': '보내기', 'cm.close': '닫기',
+    'cm.doneTitle': '문의가 접수되었습니다', 'cm.doneBody': '아래 이메일로 답변드리겠습니다.',
+    'cm.eSubject': '제목을 입력해 주세요.', 'cm.eMessage': '내용을 입력해 주세요.', 'cm.eEmail': '이메일을 입력해 주세요.', 'cm.eEmailBad': '이메일 형식을 확인해 주세요.',
+    'cm.ePhone': '연락처를 입력해 주세요.', 'cm.ePhoneBad': '연락처 형식을 확인해 주세요.', 'cm.eLink': 'http 또는 https로 시작하는 링크를 입력해 주세요.',
+    'cm.eAgree': '개인정보 수집과 이용에 동의해 주세요.', 'cm.eSend': '보내지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  },
+  en: {
+    'nav.about': 'About', 'nav.how': 'How it works', 'nav.video': 'Video', 'nav.cases': 'Use cases', 'nav.contact': 'Contact',
+    'cta.contact': 'Contact us', 'cta.video': 'Watch video',
+    'hero.h1a': 'AI-powered', 'hero.h1b': 'identity solution', 'hero.lead': 'Issue and manage transparent, unique IDs',
+    'hero.hint': 'Move your cursor over the image to read its hidden ID', 'hero.scroll': 'Scroll',
+    'dive.a': 'Written invisibly,', 'dive.b': 'read by AI vision.',
+    'scan.label': 'AI vision', 'scan.s1': 'Isolate signal', 'scan.s2': 'Find the grid', 'scan.s3': 'Stack tiles', 'scan.s4': 'Align', 'scan.s5': 'Recover ID',
+    'scan.search': 'Searching', 'scan.lock': 'Grid locked', 'scan.read': 'Recognized', 'scan.idLabel': 'Recognized ID', 'scan.wait': 'Checking', 'scan.ok': 'Verified',
+    'about.eyebrow': 'What is GOYOO AI',
+    'about.s1': 'GOYOO AI writes an AI identity into an image, invisible to the human eye,\nand reads it back through AI vision in a smartphone camera.',
+    'about.s2': 'No markers or QR codes needed, and it still reads after printing on paper.',
+    'about.left': 'What people see', 'about.right': 'What AI vision reads',
+    'about.cap': 'The same image. The right side is an illustration that makes the signal AI vision separates out visible.', 'about.drag': 'Drag to compare',
+    'how.eyebrow': 'How it works', 'how.cap1': 'The same ID repeats in every tile',
+    'how.e1': 'Embed', 'how.h1': 'Written invisibly', 'how.b1': 'We shift the image’s brightness and color by amounts too small to notice, writing a unique ID across the whole picture.',
+    'how.e2': 'Read', 'how.h2': 'Read by camera', 'how.b2': 'Point a smartphone camera and the ID is recovered right on the device. Whatever the position, angle or scale, it finds and aligns itself.',
+    'phone.ok': 'Recognized', 'phone.link': 'View linked info',
+    'step.t1': 'Issue an ID', 'step.d1': 'We issue a unique number that carries no meaning and no personal data.',
+    'step.t2': 'Embed', 'step.d2': 'The ID goes into the image, which is then read back. Only results that pass are exported.',
+    'step.t3': 'Read & manage', 'step.d3': 'Use the ID the camera reads to view and manage the information linked to it.',
+    'video.eyebrow': 'Video', 'video.h2': 'Meet GOYOO AI', 'video.pending': 'The video will play here once its URL is confirmed',
+    'pr.eyebrow': 'Principles', 'pr.h2': 'Design principles',
+    'pr.t1': 'Unnoticeable', 'pr.d1': 'The signal is spread very thinly across the whole picture and split across several brightness and color components.',
+    'pr.t2': 'Printed, shot any way', 'pr.d2': 'It still reads after being printed and photographed again, at any angle, scale or orientation.',
+    'pr.t3': 'No misreads', 'pr.d3': 'Only numbers that pass verification count as results, keeping the chance of a wrong number low.',
+    'pr.t4': 'A transparent ID', 'pr.d4': 'The number itself holds no meaning or personal data. What it points to is managed separately on the server.',
+    'cases.h2': 'Use cases',
+    'cases.hint': 'Hover over an image to see the signal AI vision reads',
+    'cases.t1': 'Print & posters', 'cases.d1': 'Add an ID to posters and brochures, and connect straight from the camera.',
+    'cases.t2': 'Cards & goods', 'cases.d2': 'Issue and manage a unique ID for every card, ticket and piece of merchandise.',
+    'cases.t3': 'Packaging & labels', 'cases.d3': 'Add identifying information to packaging and labels without changing the design.',
+    'foot.tag': 'AI-powered identity solution', 'foot.privacy': 'Privacy Policy',
+    'biz.name': 'Shard Partners Global Inc.', 'biz.ceo': 'Co-CEOs 정필원, 김형근', 'biz.brn': 'Business Registration No. 683-86-03825',
+    'biz.addr': '104, 13 Eoeun-ro 42beon-gil, Yuseong-gu, Daejeon, Republic of Korea', 'biz.copy': '© 2026 Shard Partners Global Inc. All rights reserved.',
+    'meta.title': 'GOYOO AI · AI-powered identity solution',
+    'cm.title': 'Contact us', 'cm.sub': 'Ask us about adoption, partnerships or the technology, and we will reply by email.',
+    'cm.subject': 'Subject', 'cm.subjectPh': 'What is your inquiry about?',
+    'cm.message': 'Message', 'cm.messagePh': 'Tell us what you would like to know or how you plan to use it',
+    'cm.links': 'Reference links', 'cm.optional': 'Optional', 'cm.linksHelp': 'Share files as links, for example from Google Drive. You can add up to 3.',
+    'cm.addLink': 'Add link', 'cm.linkPh': 'https://drive.google.com/…', 'cm.removeLink': 'Remove link',
+    'cm.email': 'Email', 'cm.phone': 'Phone',
+    'cm.agree': 'I agree to the collection and use of my email and phone number to answer this inquiry.',
+    'cm.agreeInfo': 'We collect your email and phone number to review and answer your inquiry, and keep them for one year after we reply.\nYou may decline, but we cannot receive your inquiry without consent.', 'cm.agreeMore': 'Learn more',
+    'cm.tbd': 'Not connected yet · nothing is actually sent', 'cm.submit': 'Send', 'cm.close': 'Close',
+    'cm.doneTitle': 'Thanks, we got your message', 'cm.doneBody': 'We will reply by email to',
+    'cm.eSubject': 'Please enter a subject.', 'cm.eMessage': 'Please enter a message.', 'cm.eEmail': 'Please enter your email.', 'cm.eEmailBad': 'Please check the email format.',
+    'cm.ePhone': 'Please enter your phone number.', 'cm.ePhoneBad': 'Please check the phone number.', 'cm.eLink': 'Links must start with http or https.',
+    'cm.eAgree': 'Please agree to continue.', 'cm.eSend': 'Something went wrong. Please try again shortly.',
+  },
+};
+let LANG = 'ko';
+const esc = t => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function splitWords(el, text) {
+  el.innerHTML = text.trim().split(/\s+/).map((w, i) => `<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
+}
+const statement = $('#statement');
+let stWords = [];
+function renderStatement(d) {
+  const line = t => '<span class="st-l">' + t.trim().split(/\s+/).map(w => `<span class="sw">${w}</span>`).join(' ') + '</span>';
+  const block = (t, cls) => `<span class="${cls}">` + t.split('\n').map(line).join(' ') + '</span>';
+  statement.innerHTML = block(d['about.s1'], 's1') + ' ' + block(d['about.s2'], 's2');
+  statement.setAttribute('aria-label', (d['about.s1'] + ' ' + d['about.s2']).replace(/\n/g, ' '));
+  stWords = $$('.sw', statement);
+}
+function setLang(lang) {
+  LANG = I18N[lang] ? lang : 'ko';
+  const d = I18N[LANG];
+  root.lang = LANG;
+  document.title = d['meta.title'];
+  $$('[data-i18n]').forEach(el => {
+    const v = d[el.dataset.i18n]; if (v == null) return;
+    if (el.hasAttribute('data-split')) { splitWords(el, v); el.setAttribute('aria-label', v); }
+    else if (v.includes('\n')) el.innerHTML = v.split('\n').map(esc).join(' <br class="br">');
+    else el.textContent = v;
+  });
+  $$('[data-i18n-ph]').forEach(el => { const v = d[el.dataset.i18nPh]; if (v) el.placeholder = v; });
+  $$('[data-i18n-aria]').forEach(el => { const v = d[el.dataset.i18nAria]; if (v) el.setAttribute('aria-label', v); });
+  renderStatement(d);
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  try { localStorage.setItem('goyoo-lang', LANG); } catch (e) {}
+  scanner.renderState(true);
+  if (typeof syncVideoLang === 'function') syncVideoLang();
+  if (typeof contactRelang === 'function') contactRelang();
+}
+$$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+$$('[data-mail]').forEach(a => a.href = 'mailto:' + CONFIG.email);
+$$('[data-mail-text]').forEach(a => a.textContent = CONFIG.email);
+
+/* =========================================================================
+   Contact modal
+   ========================================================================= */
+const cm = $('#contactModal'), cmForm = $('#cmForm'), cmLinks = $('#cmLinks'), cmAdd = $('#cmAddLink');
+const MAX_LINKS = 3;
+let cmTried = false, cmOpener = null, cmCloseT = 0;
+const tr = k => I18N[LANG][k] || I18N.ko[k] || '';
+function addLink(value = '') {
+  if (cmLinks.children.length >= MAX_LINKS) return;
+  const row = document.createElement('div');
+  row.className = 'link';
+  row.innerHTML = `<input class="f__input" type="url" inputmode="url" autocomplete="off" maxlength="500" spellcheck="false"><button type="button" class="link__rm"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1 1l10 10M11 1 1 11"/></svg></button>`;
+  const input = row.querySelector('input'), rm = row.querySelector('button');
+  input.value = value; input.placeholder = tr('cm.linkPh'); input.setAttribute('aria-label', tr('cm.links') + ' ' + (cmLinks.children.length + 1));
+  rm.setAttribute('aria-label', tr('cm.removeLink'));
+  rm.addEventListener('click', () => {
+    if (cmLinks.children.length === 1) { input.value = ''; input.focus(); }
+    else { const next = row.nextElementSibling || row.previousElementSibling; row.remove(); next?.querySelector('input').focus(); }
+    syncLinks(); if (cmTried) validate();
+  });
+  input.addEventListener('input', () => { if (cmTried) validate(); });
+  cmLinks.appendChild(row); syncLinks();
+  return input;
+}
+function syncLinks() { cmAdd.hidden = cmLinks.children.length >= MAX_LINKS; }
+cmAdd.addEventListener('click', () => addLink()?.focus());
+addLink();
+
+const msg = $('#cmMessage'), count = $('#cmCount');
+const updateCount = () => { count.textContent = `${msg.value.length.toLocaleString()} / 3,000`; };
+msg.addEventListener('input', updateCount); updateCount();
+
+const isEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const isPhone = v => /^[+\d][\d\s().-]*$/.test(v) && v.replace(/\D/g, '').length >= 8 && v.replace(/\D/g, '').length <= 15;
+const isUrl = v => { try { const u = new URL(v); return (u.protocol === 'https:' || u.protocol === 'http:') && u.hostname.includes('.'); } catch (e) { return false; } };
+function setErr(name, key) {
+  const f = cmForm.querySelector(`[data-field="${name}"]`);
+  f.classList.toggle('is-bad', !!key);
+  f.querySelector('.f__err').textContent = key ? tr(key) : '';
+  const input = f.querySelector('.f__input:not(.links .f__input), input[type=checkbox]');
+  if (input) input.setAttribute('aria-invalid', String(!!key));
+  return !key;
+}
+function validate() {
+  const v = n => cmForm.elements[n].value.trim();
+  const ok = [];
+  ok.push(setErr('subject', v('subject') ? '' : 'cm.eSubject'));
+  ok.push(setErr('message', v('message') ? '' : 'cm.eMessage'));
+  let linksOk = true;
+  $$('.link', cmLinks).forEach(r => { const val = r.querySelector('input').value.trim(); const bad = !!val && !isUrl(val); r.classList.toggle('is-bad', bad); if (bad) linksOk = false; });
+  ok.push(setErr('links', linksOk ? '' : 'cm.eLink'));
+  ok.push(setErr('email', !v('email') ? 'cm.eEmail' : isEmail(v('email')) ? '' : 'cm.eEmailBad'));
+  ok.push(setErr('phone', !v('phone') ? 'cm.ePhone' : isPhone(v('phone')) ? '' : 'cm.ePhoneBad'));
+  ok.push(setErr('agree', cmForm.elements.agree.checked ? '' : 'cm.eAgree'));
+  return ok.every(Boolean);
+}
+cmForm.addEventListener('input', e => { if (cmTried && !e.target.closest('.links')) validate(); });
+cmForm.addEventListener('change', () => { if (cmTried) validate(); });
+
+cmForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  cmTried = true;
+  if (!validate()) {
+    const first = cmForm.querySelector('.is-bad .f__input, .link.is-bad input, .f--check.is-bad input');
+    first?.focus({ preventScroll: true }); first?.closest('.f')?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    return;
+  }
+  const data = {
+    subject: cmForm.elements.subject.value.trim(), message: cmForm.elements.message.value.trim(),
+    links: $$('.link input', cmLinks).map(i => i.value.trim()).filter(Boolean),
+    email: cmForm.elements.email.value.trim(), phone: cmForm.elements.phone.value.trim(), lang: LANG,
+  };
+  const btn = $('#cmSubmit'); btn.classList.add('is-busy'); btn.disabled = true;
+  try {
+    if (CONFIG.contactEndpoint) {
+      const r = await fetch(CONFIG.contactEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+      if (!r.ok) throw new Error(r.status);
+    } else await new Promise(r => setTimeout(r, 700));
+    $('#cmDoneEmail').textContent = data.email;
+    cmForm.hidden = true; $('#cmDone').hidden = false;
+    $('#cmDone .btn').focus();
+  } catch (err) {
+    setErr('agree', 'cm.eSend');
+  } finally { btn.classList.remove('is-busy'); btn.disabled = false; }
+});
+
+function resetContact() {
+  cmForm.reset(); cmTried = false; cmLinks.innerHTML = ''; addLink(); updateCount();
+  $$('.f', cmForm).forEach(f => { f.classList.remove('is-bad'); f.querySelector('.f__err').textContent = ''; });
+  cmForm.hidden = false; $('#cmDone').hidden = true;
+}
+function openContact(opener) {
+  if (cm.open) return;
+  clearTimeout(cmCloseT); cmOpener = opener || null; closeMenu();
+  if (!$('#cmDone').hidden) resetContact();
+  $('#cmTbd').hidden = !!CONFIG.contactEndpoint;
+  root.classList.add('has-modal');
+  cm.showModal();
+  cm.querySelector('.cm__body').scrollTop = 0;
+  requestAnimationFrame(() => { cm.classList.add('is-open'); });
+  setTimeout(() => { if (matchMedia('(pointer:fine)').matches) $('#cmSubject').focus({ preventScroll: true }); }, 60);
+}
+function closeContact() {
+  if (!cm.open) return;
+  cm.classList.remove('is-open');
+  const done = !$('#cmDone').hidden;
+  cmCloseT = setTimeout(() => { cm.close(); root.classList.remove('has-modal'); if (done) resetContact(); cmOpener?.focus({ preventScroll: true }); }, reduced ? 0 : 380);
+}
+$$('[data-contact]').forEach(b => b.addEventListener('click', () => openContact(b)));
+$$('[data-cm-close]', cm).forEach(b => b.addEventListener('click', closeContact));
+cm.addEventListener('cancel', e => { e.preventDefault(); closeContact(); });
+function contactRelang() {
+  $$('.link', cmLinks).forEach((r, i) => { const inp = r.querySelector('input'); inp.placeholder = tr('cm.linkPh'); inp.setAttribute('aria-label', tr('cm.links') + ' ' + (i + 1)); r.querySelector('button').setAttribute('aria-label', tr('cm.removeLink')); });
+  if (cmTried) validate();
+}
+$('#pgrid').innerHTML = Array.from({ length: 20 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+
+/* =========================================================================
+   Reveal on intersect + live IDs
+   ========================================================================= */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; e.target.classList.add('is-in'); io.unobserve(e.target);
+}), { rootMargin: '0px 0px -12% 0px', threshold: .01 });
+const observeReveals = () => $$('[data-split],[data-reveal],[data-panel]').forEach(el => io.observe(el));
+const liveIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { decodeText(e.target, PAGE_ID, 1100); liveIO.unobserve(e.target); } }), { threshold: .6 });
+$$('[data-id-live]').forEach(el => liveIO.observe(el));
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { $('#contact').classList.add('is-in'); o.disconnect(); } }), { threshold: .25 }).observe($('#contact'));
+
+/* =========================================================================
+   Compare slider (what people see vs what AI vision reads)
+   ========================================================================= */
+const cmp = $('#compare');
+const C = { x: .5, target: .5, touched: false, drag: false };
+const setCmpFromEvent = e => { const r = cmp.getBoundingClientRect(); C.target = clamp((e.clientX - r.left) / r.width, .02, .98); };
+cmp.addEventListener('pointerdown', e => { C.drag = true; C.touched = true; cmp.setPointerCapture(e.pointerId); setCmpFromEvent(e); });
+cmp.addEventListener('pointermove', e => { if (C.drag || e.pointerType === 'mouse') { C.touched = true; setCmpFromEvent(e); } });
+cmp.addEventListener('pointerup', () => C.drag = false);
+cmp.addEventListener('pointercancel', () => C.drag = false);
+new IntersectionObserver((es, o) => es.forEach(e => {
+  if (!e.isIntersecting || C.touched) return; o.disconnect();
+  C.x = .9; C.target = .9;
+  setTimeout(() => { if (!C.touched) C.target = .5; }, 500);
+}), { threshold: .5 }).observe(cmp);
+
+/* =========================================================================
+   Use-case cards: a lens that shows what AI vision reads
+   ========================================================================= */
+$$('[data-scanme]').forEach((m, k) => {
+  const art = m.querySelector('.art');
+  const set = (cx, cy) => {
+    const r = m.getBoundingClientRect(), a = art.getBoundingClientRect();
+    m.style.setProperty('--mx', (cx - r.left) + 'px'); m.style.setProperty('--my', (cy - r.top) + 'px');
+    art.style.setProperty('--ax', (cx - a.left) + 'px'); art.style.setProperty('--ay', (cy - a.top) + 'px');
+  };
+  m.addEventListener('pointermove', e => set(e.clientX, e.clientY));
+  m.addEventListener('pointerenter', e => set(e.clientX, e.clientY));
+  if (coarse) {
+    new IntersectionObserver(es => es.forEach(e => m.classList.toggle('is-auto', e.isIntersecting)), { threshold: .6 }).observe(m);
+    const t0 = performance.now() + k * 900;
+    const loop = now => {
+      if (m.classList.contains('is-auto')) {
+        const a = art.getBoundingClientRect(), t = (now - t0) / 1000;
+        set(a.left + a.width * (.5 + .3 * Math.sin(t * .9)), a.top + a.height * (.5 + .28 * Math.sin(t * 1.3)));
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+});
+
+/* =========================================================================
+   Video (lazy, privacy-enhanced YouTube)
+   ========================================================================= */
+const player = $('#player');
+function playVideo() {
+  if (!CONFIG.youtubeId && !CONFIG.videoSrc) { player.classList.add('is-pending'); setTimeout(() => player.classList.remove('is-pending'), 2600); return; }
+  if (player.querySelector('iframe')) return;
+  const f = document.createElement('iframe');
+  if (CONFIG.youtubeId) f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(CONFIG.youtubeId)}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+  else {
+    // the video reads its language from this key; start it in the page's language
+    try { localStorage.setItem('goyoo-video-lang', LANG); } catch (e) {}
+    f.src = CONFIG.videoSrc;
+  }
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = 'GOYOO AI video';
+  player.appendChild(f);
+  player.classList.add('is-playing');
+  player.removeAttribute('role'); player.removeAttribute('tabindex');
+}
+function syncVideoLang() {
+  const f = player.querySelector('iframe');
+  if (!f || CONFIG.youtubeId) return;
+  try { f.contentDocument.querySelector(`[data-lang="${LANG}"]`)?.click(); } catch (e) {}
+}
+player.addEventListener('click', playVideo);
+player.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); playVideo(); } });
+
+if (CONFIG.videoSrc && !CONFIG.youtubeId) $('#videoLen').hidden = false;
+
+/* grain */
+(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'), im = x.createImageData(256, 256);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  x.putImageData(im, 0, 0);
+  const g = $('#grain'); g.style.backgroundImage = `url(${c.toDataURL()})`; g.style.backgroundSize = '128px';
+})();
+
+/* =========================================================================
+   Navigation, smooth anchors, mobile menu
+   ========================================================================= */
+let VH = innerHeight;
+const setVH = () => { VH = innerHeight; root.style.setProperty('--vh', VH / 100 + 'px'); };
+setVH();
+let lastW = innerWidth;
+addEventListener('resize', () => { if (!coarse || Math.abs(innerWidth - lastW) > 2) { lastW = innerWidth; setVH(); } layout(); });
+
+let scrollRAF = 0, pendingAutoplay = false;
+function scrollToY(y) {
+  const from = scrollY, dist = y - from; if (Math.abs(dist) < 2) return;
+  const dur = clamp(Math.abs(dist) / 3.2, 700, 2000), start = performance.now();
+  cancelAnimationFrame(scrollRAF);
+  const step = now => { const t = clamp((now - start) / dur); scrollTo(0, from + dist * easeIO(t)); if (t < 1) scrollRAF = requestAnimationFrame(step); else if (pendingAutoplay) { pendingAutoplay = false; playVideo(); } };
+  scrollRAF = requestAnimationFrame(step);
+}
+['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => cancelAnimationFrame(scrollRAF), { passive: true }));
+const closeMenu = () => { document.body.classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); $('#mmenu').setAttribute('aria-hidden', 'true'); };
+$$('[data-scroll]').forEach(a => a.addEventListener('click', e => {
+  const id = a.getAttribute('href'); e.preventDefault(); closeMenu();
+  if (a.hasAttribute('data-autoplay') && (CONFIG.youtubeId || CONFIG.videoSrc)) pendingAutoplay = true;
+  const t = id === '#top' ? null : $(id);
+  let y = t ? t.getBoundingClientRect().top + scrollY - (id === '#about' ? 0 : 20) : 0;
+  if (id === '#contact') y = root.scrollHeight - VH;
+  scrollToY(y);
+}));
+$('#menuBtn').addEventListener('click', () => {
+  const open = document.body.classList.toggle('menu-open');
+  $('#menuBtn').setAttribute('aria-expanded', String(open)); $('#mmenu').setAttribute('aria-hidden', String(!open));
+});
+
+const M = {};
+function layout() {
+  const dive = $('#dive'), fs = $('#footerStart');
+  M.diveEnd = dive.offsetTop + dive.offsetHeight;
+  M.footTop = fs.offsetTop;
+  M.docH = root.scrollHeight;
+  M.sections = ['about', 'how', 'video', 'cases'].map(id => [id, $('#' + id).getBoundingClientRect().top + scrollY]);
+  if (GL.ok) GL.resize();
+}
+
+/* =========================================================================
+   WebGL: a pearl silk image carrying an invisible tiled ID signal,
+   plus a scanner lens that reveals what AI vision isolates.
+   ========================================================================= */
+const GL = { ok: false };
+(function initGL() {
+  const canvas = $('#gl');
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+  if (!gl) { root.classList.add('no-webgl'); return; }
+  const VS = `attribute vec2 aPos; void main(){ gl_Position = vec4(aPos,0.,1.); }`;
+  const FS = `
+  precision highp float;
+  uniform vec2 uRes; uniform float uScale, uT, uMode, uTile, uIntro, uDark, uLensOn, uZoom, uLock, uScanY, uRad;
+  uniform vec2 uLens, uHalf; uniform vec3 uDarkCol;
+  float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+  float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f);
+    return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x), u.y); }
+  float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*noise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
+  float H(vec2 p){
+    vec2 q = vec2(fbm(p + vec2(0., uT*.035)), fbm(p + vec2(5.2,1.3) - uT*.028));
+    float f = fbm(p*.75 + 2.1*q + vec2(uT*.015, 0.));
+    return .5 + .5*sin(f*6.2 + p.x*1.05 - p.y*.5);
+  }
+  vec3 art(vec2 css, out float lum){
+    vec2 p = css/(uRes.y/uScale)*1.45 + vec2(1.3,.4) + uMode*vec2(6.1,2.7);
+    float e = .006;
+    float h = H(p), hx = H(p+vec2(e,0.)), hy = H(p+vec2(0.,e));
+    vec3 n = normalize(vec3(-(hx-h)/e*.075, (hy-h)/e*.075, 1.));
+    vec3 L = normalize(vec3(-.45,.55,.7));
+    float dif = clamp(dot(n,L),0.,1.);
+    vec3 pearl = mix(vec3(.93,.945,.975), vec3(.985,.99,1.), h);
+    vec3 shadow = mix(vec3(.36,.42,.58), vec3(.10,.14,.27), uMode);
+    vec3 col = mix(shadow, pearl, smoothstep(.12,.92,dif*1.05+.08));
+    float film = h*1.1 + n.x*.9 - n.y*.6 + uT*.02;
+    vec3 ir = .5 + .5*cos(6.28318*(film + vec3(.0,.33,.67)));
+    float graze = clamp(1.-n.z,0.,1.);
+    col = mix(col, col*(.74+.5*ir), clamp(graze*2.2 + .04, 0., .42));
+    col += pow(max(dot(reflect(-L,n), vec3(0.,0.,1.)),0.), 28.)*.28;
+    col = mix(col, col*vec3(.55,.62,.8), uMode*.45);
+    lum = dot(col, vec3(.299,.587,.114));
+    return col;
+  }
+  float sdRBox(vec2 p, vec2 b, float r){ vec2 q = abs(p)-b+r; return length(max(q,0.)) + min(max(q.x,q.y),0.) - r; }
+  void main(){
+    vec2 css = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y)/uScale;
+    float lum;
+    vec3 col = art(css, lum);
+    vec2 lc = mod(css, uTile); vec2 cell = floor(lc/(uTile/12.));
+    float pn = step(.5, hash(cell + vec2(4.1,1.37)))*2.-1.;
+    float ref = .5*sin(6.28318*(lc.x*3.+lc.y*5.)/uTile) + .5*sin(6.28318*(lc.x*7.-lc.y*2.)/uTile);
+    col += (pn*.6 + ref*.4)*.0035*vec3(.7,1.,1.25);
+    vec2 q = css - uLens;
+    float d = sdRBox(q, uHalf, uRad);
+    if (uLensOn > .001 && d < 2.) {
+      vec2 zc = uLens + q/uZoom;
+      float zl; vec3 za = art(zc, zl);
+      vec2 l2 = mod(zc, uTile); vec2 c2 = floor(l2/(uTile/12.));
+      float pn2 = step(.5, hash(c2 + vec2(4.1,1.37)))*2.-1.;
+      float ref2 = .5*sin(6.28318*(l2.x*3.+l2.y*5.)/uTile) + .5*sin(6.28318*(l2.x*7.-l2.y*2.)/uTile);
+      vec2 cf = fract(l2/(uTile/12.));
+      float edge = smoothstep(0., .14, min(min(cf.x,cf.y), min(1.-cf.x,1.-cf.y)));
+      float v = pn2*.65 + ref2*.35;
+      vec3 rv = mix(vec3(.07,.09,.15), vec3(.63,.72,.95), .5+.5*v) * (.62+.38*edge);
+      rv += (zl-.8)*.28*vec3(.7,.8,1.);
+      float bd = min(min(l2.x, uTile-l2.x), min(l2.y, uTile-l2.y))*uZoom;
+      float border = 1.-smoothstep(.6, 1.8, bd);
+      rv = mix(rv, vec3(.93,.95,1.), border*(.16+.3*uLock));
+      float syn = (l2.x < 22. && l2.y < 3.4) || (l2.y < 22. && l2.x < 3.4) ? 1. : 0.;
+      rv = mix(rv, vec3(1.), syn*uLock*.8);
+      float k = .35 + .65*clamp(uLock*1.4,0.,1.);
+      vec3 lensCol = mix(za*vec3(.55,.6,.72), rv, k);
+      float sy = (q.y/uHalf.y)*.5+.5;
+      lensCol += vec3(.8,.87,1.)*exp(-pow((sy-uScanY)*22.,2.))*.3*(1.-uLock*.6);
+      lensCol *= 1. - .35*smoothstep(-40., 0., d);
+      float m = smoothstep(1.2, -1.2, d)*uLensOn;
+      col = mix(col, lensCol, m);
+      float rim = 1.-smoothstep(0., 1.6, abs(d+1.));
+      col = mix(col, vec3(1.), rim*.85*uLensOn);
+    }
+    if (uLensOn > .001) col *= 1. - .22*uLensOn*exp(-max(d,0.)/26.)*step(0.,d);
+    vec2 uv = gl_FragCoord.xy/uRes*2.-1.;
+    col *= 1. - .16*pow(length(uv*vec2(.8,1.)), 2.4);
+    col += (hash(gl_FragCoord.xy + fract(uT*7.)*311.) - .5)*.028;
+    vec3 ink = vec3(.055,.071,.125);
+    col = mix(ink, col, uIntro);
+    col = mix(col, uDarkCol, uDark);
+    gl_FragColor = vec4(col, 1.);
+  }`;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(o)); return null; } return o; };
+  const v = sh(gl.VERTEX_SHADER, VS), f = sh(gl.FRAGMENT_SHADER, FS);
+  if (!v || !f) { root.classList.add('no-webgl'); return; }
+  const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'aPos'); gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { root.classList.add('no-webgl'); return; }
+  gl.useProgram(p);
+  const U = {}; ['uRes', 'uScale', 'uT', 'uMode', 'uTile', 'uIntro', 'uDark', 'uLensOn', 'uZoom', 'uLock', 'uScanY', 'uRad', 'uLens', 'uHalf', 'uDarkCol'].forEach(n => U[n] = gl.getUniformLocation(p, n));
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  let scale = coarse ? .62 : .8;
+  GL.resize = () => { const dpr = Math.min(devicePixelRatio || 1, 1.6); canvas.width = Math.max(2, Math.round(innerWidth * dpr * scale)); canvas.height = Math.max(2, Math.round(innerHeight * dpr * scale)); };
+  GL.scale = () => scale; GL.setScale = s => { scale = s; GL.resize(); };
+  GL.draw = P => {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(U.uRes, canvas.width, canvas.height); gl.uniform1f(U.uScale, canvas.width / innerWidth);
+    gl.uniform1f(U.uT, P.t); gl.uniform1f(U.uMode, P.mode); gl.uniform1f(U.uTile, P.tile); gl.uniform1f(U.uIntro, P.intro); gl.uniform1f(U.uDark, P.dark);
+    gl.uniform1f(U.uLensOn, P.lensOn); gl.uniform1f(U.uZoom, P.zoom); gl.uniform1f(U.uLock, P.lock); gl.uniform1f(U.uScanY, P.scanY); gl.uniform1f(U.uRad, P.rad);
+    gl.uniform2f(U.uLens, P.lens[0], P.lens[1]); gl.uniform2f(U.uHalf, P.half[0], P.half[1]);
+    gl.uniform3f(U.uDarkCol, P.darkCol[0], P.darkCol[1], P.darkCol[2]);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  GL.snapshot = () => { try { return canvas.toDataURL('image/jpeg', .88); } catch (e) { return null; } };
+  GL.ok = true;
+})();
+
+/* =========================================================================
+   Scanner: lens motion, dwell to decode, HUD
+   ========================================================================= */
+const scanEl = $('#scan'), stepsEl = $('#scanSteps'), stateEl = $('#scanState'), idEl = $('#scanId'), capEl = $('#scanCap'), okEl = $('#scanOk');
+const scanner = {
+  pos: [innerWidth * .66, innerHeight * .4], target: [innerWidth * .66, innerHeight * .4], vel: 0,
+  progress: 0, read: false, lastStep: -1, manualUntil: 0, wp: null, dwellUntil: 0,
+  renderState(force) {
+    const d = I18N[LANG];
+    const s = this.read ? 'scan.read' : this.progress >= 2 ? 'scan.lock' : 'scan.search';
+    if (force || stateEl.dataset.k !== s) { stateEl.textContent = d[s]; stateEl.dataset.k = s; }
+    const o = this.read ? 'scan.ok' : 'scan.wait';
+    if (force || okEl.dataset.k !== o) { okEl.textContent = d[o]; okEl.dataset.k = o; }
+  },
+};
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  scanner.target = [e.clientX, e.clientY]; scanner.manualUntil = performance.now() + 3500;
+}, { passive: true });
+addEventListener('touchmove', e => { if (scrollY < VH * .5) { const t = e.touches[0]; scanner.target = [t.clientX, t.clientY]; scanner.manualUntil = performance.now() + 3000; } }, { passive: true });
+
+function lensHalf() { const s = Math.min(innerWidth, innerHeight); return Math.round(clamp(s * .16, 92, 138)); }
+function nextWaypoint(foot) {
+  const w = innerWidth, h = innerHeight;
+  const xs = foot ? [.25, .5, .72, .4, .62] : [.62, .78, .55, .7, .84];
+  const ys = foot ? [.26, .3, .22, .34, .28] : [.3, .42, .24, .5, .34];
+  const i = (Math.random() * xs.length) | 0;
+  const narrow = w < 700, hf = lensHalf() + 16;
+  const x = w * (narrow ? .5 + (xs[i] - .6) * .5 : xs[i] + (Math.random() - .5) * .06);
+  const y = h * ((narrow ? ys[i] * .7 + .06 : ys[i]) + (Math.random() - .5) * .05);
+  return [clamp(x, hf, w - hf), clamp(y, hf + 70, h - hf)];
+}
+function updateScanner(dt, now, foot, rawDt) {
+  const S = scanner;
+  if (now > S.manualUntil) {
+    if (!S.wp || now > S.dwellUntil) { S.wp = nextWaypoint(foot); S.dwellUntil = now + 6800; }
+    S.target = S.wp;
+  }
+  const rt = Math.min(rawDt, .25);
+  const k = 1 - Math.pow(.0012, rt);
+  const nx = lerp(S.pos[0], S.target[0], k), ny = lerp(S.pos[1], S.target[1], k);
+  const sp = Math.hypot(nx - S.pos[0], ny - S.pos[1]) / Math.max(rawDt, 1e-3);
+  S.vel = lerp(S.vel, sp, .25);
+  S.pos = [nx, ny];
+  if (S.vel < 70) S.progress = Math.min(5.4, S.progress + rt * 3.1);
+  else S.progress = Math.max(0, S.progress - rt * (S.read ? 7 : 5));
+  const step = Math.floor(S.progress);
+  if (step !== S.lastStep) {
+    $$('li', stepsEl).forEach((li, i) => { li.classList.toggle('is-done', i < step); li.classList.toggle('is-on', i === step); });
+    S.lastStep = step;
+  }
+  const wasRead = S.read;
+  S.read = S.progress >= 5;
+  if (S.read && !wasRead) { decodeText(idEl, PAGE_ID, 650); decodeText(capEl, PAGE_ID, 650); }
+  if (!S.read && wasRead) { idEl.textContent = PLACE; capEl.textContent = PLACE; }
+  scanEl.classList.toggle('is-locked', S.progress >= 2);
+  scanEl.classList.toggle('is-read', S.read);
+  S.renderState();
+}
+
+/* =========================================================================
+   Intro
+   ========================================================================= */
+const intro = { start: 0, done: reduced };
+function runLoader() {
+  const t0 = performance.now(), MIN = reduced ? 150 : 1400; let fontsReady = false;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => fontsReady = true);
+  const tick = now => {
+    const raw = clamp((now - t0) / MIN), p = fontsReady ? easeOut(raw) : Math.min(.9, easeOut(raw));
+    $('#loaderBar').style.transform = `scaleX(${p})`;
+    if (p >= 1) return startIntro();
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function startIntro() {
+  $('#loader').classList.add('is-done');
+  intro.start = performance.now();
+  document.body.classList.add('is-ready');
+  setTimeout(() => document.body.classList.add('is-hero-in'), reduced ? 0 : 900);
+  setTimeout(() => { document.body.classList.remove('is-locked'); intro.done = true; }, reduced ? 0 : 2200);
+}
+
+/* =========================================================================
+   Main loop
+   ========================================================================= */
+const TILE = 96;
+const PAPER = [.969, .973, .98], INK = [.055, .071, .125];
+const glLayer = $('#glLayer'), glShade = $('#glShade'), hdr = $('#hdr'), dt1 = $('#dt1'), dt2 = $('#dt2');
+const navLinks = $$('[data-nav]');
+let last = performance.now(), tSec = 0, frames = 0, acc = 0, sScroll = 0, snapped = false;
+
+function takeSnapshots(P) {
+  const base = { ...P, lensOn: 0, intro: 1, dark: 0, mode: 0, darkCol: PAPER };
+  GL.draw(base); const clean = GL.snapshot();
+  GL.draw({ ...base, lensOn: 1, lock: 1, zoom: 1, scanY: -5, rad: 0, lens: [innerWidth / 2, innerHeight / 2], half: [innerWidth / 2 + 60, innerHeight / 2 + 60] });
+  const sig = GL.snapshot();
+  GL.draw(P);
+  if (clean && sig) { snapped = true; root.style.setProperty('--img-clean', `url(${clean})`); root.style.setProperty('--img-sig', `url(${sig})`); }
+}
+
+function frame(now) {
+  const rawDt = (now - last) / 1000, dt = Math.min(.05, rawDt); last = now;
+  if (!reduced) tSec += dt;
+  sScroll = lerp(sScroll, scrollY, 1 - Math.pow(.0015, Math.min(rawDt, .25)));
+  const y = sScroll;
+
+  const it = intro.start ? clamp((now - intro.start) / 2200) : 0;
+  const introA = reduced ? 1 : easeOut(it);
+
+  const dive = clamp(y / Math.max(1, M.diveEnd - VH));
+  const outA = 1 - smooth(M.diveEnd - VH * 1.05, M.diveEnd - VH * .45, y);
+  const inA = smooth(M.footTop - VH * .6, M.footTop, y);
+  const foot = y > (M.diveEnd + M.footTop) / 2;
+  const alpha = foot ? inA : outA;
+  glLayer.style.opacity = alpha.toFixed(3);
+  glShade.style.opacity = (foot ? 1 : 1 - smooth(.02, .25, dive)).toFixed(3);
+  hdr.classList.toggle('light-ui', foot ? inA < .5 : dive > .92);
+
+  // dive titles
+  const a = smooth(.12, .2, dive) * (1 - smooth(.38, .46, dive));
+  const b = smooth(.5, .58, dive) * (1 - smooth(.76, .84, dive));
+  dt1.style.opacity = a; dt1.style.transform = `translateY(${(1 - smooth(.12, .28, dive)) * 26 - smooth(.38, .46, dive) * 26}px)`;
+  dt2.style.opacity = b; dt2.style.transform = `translateY(${(1 - smooth(.5, .66, dive)) * 26 - smooth(.76, .84, dive) * 26}px)`;
+
+  // nav state
+  let active = null;
+  for (const [id, top] of M.sections) if (scrollY + VH * .45 >= top) active = id;
+  if (scrollY > M.footTop - VH * .3) active = 'contact';
+  navLinks.forEach(l => l.classList.toggle('is-active', l.dataset.nav === active));
+
+  // statement: words fill in as you read down
+  if (stWords.length) {
+    const r = statement.getBoundingClientRect();
+    if (r.top < VH && r.bottom > 0) {
+      const p = clamp((VH * .78 - r.top) / (r.height + VH * .22));
+      const n = stWords.length, lit = p * n * 1.04;
+      for (let i = 0; i < n; i++) stWords[i].classList.toggle('on', i < lit);
+    }
+  }
+  // compare slider easing
+  C.x = lerp(C.x, C.target, 1 - Math.pow(C.drag ? .0005 : .02, Math.min(rawDt, .25)));
+  cmp.style.setProperty('--x', (C.x * 100).toFixed(2) + '%');
+
+  // scanner + lens choreography
+  updateScanner(dt, now, foot, rawDt);
+  const half = lensHalf();
+  const e1 = easeIO(smooth(0, .32, dive));
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  const lens = foot ? scanner.pos : [lerp(scanner.pos[0], cx, e1), lerp(scanner.pos[1], cy, e1)];
+  const hw = lerp(half, innerWidth / 2 + 60, foot ? 0 : e1), hh = lerp(half, innerHeight / 2 + 60, foot ? 0 : e1);
+  const lensBoot = reduced ? 1 : easeOut(smooth(.35, .9, it));
+  const narrowFoot = foot;
+  const lensOn = narrowFoot ? 0 : lensBoot;
+  const lock = foot ? clamp(scanner.progress / 3) : Math.max(clamp(scanner.progress / 3), smooth(0, .3, dive));
+  const zoom = foot ? 1 : 1 + 5 * easeIO(smooth(.36, .86, dive));
+  const hudA = narrowFoot ? 0 : foot ? smooth(.9, 1, inA) : (1 - smooth(0, .06, dive)) * lensBoot;
+  scanEl.style.opacity = hudA.toFixed(3);
+  scanEl.style.transform = `translate(${(lens[0] - hw).toFixed(1)}px, ${(lens[1] - hh).toFixed(1)}px)`;
+  scanEl.style.width = hw * 2 + 'px'; scanEl.style.height = hh * 2 + 'px';
+  scanEl.classList.toggle('flip', lens[0] + hw + 240 > innerWidth);
+
+  if (GL.ok && (alpha > .001 || !snapped)) {
+    const P = {
+      t: tSec, mode: foot ? 1 : 0, tile: TILE, intro: introA, dark: foot ? 0 : smooth(.86, 1, dive), darkCol: foot ? INK : PAPER,
+      lensOn, zoom, lock, scanY: (tSec * .55) % 1.2 - .1, rad: lerp(18, 0, foot ? 0 : e1),
+      lens, half: [hw, hh],
+    };
+    GL.draw(P);
+    if (!snapped && it > .99) takeSnapshots(P);
+    frames++; acc += dt;
+    if (acc > 1.2) { const fps = frames / acc; frames = 0; acc = 0; const s = GL.scale(); if (fps < 42 && s > .4) GL.setScale(s - .08); else if (fps > 58 && s < .95) GL.setScale(Math.min(.95, s + .04)); }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* =========================================================================
+   Boot
+   ========================================================================= */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+addEventListener('beforeunload', () => scrollTo(0, 0));
+addEventListener('load', () => { if (!intro.done) scrollTo(0, 0); layout(); });
+let initial = null;
+try { initial = new URL(location.href).searchParams.get('lang'); } catch (e) {}
+if (!initial) { try { initial = localStorage.getItem('goyoo-lang'); } catch (e) {} }
+setLang(initial || 'ko');
+observeReveals();
+layout();
+if (document.fonts) document.fonts.ready.then(layout);
+scrollTo(0, 0);
+runLoader();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

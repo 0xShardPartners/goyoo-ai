@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOYOO AI · 소개 영상</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#07090F; --blue:#2E6FD8; --blue-hi:#4C8DFF; --cyan:#22B8CF; --green:#34C38F;
+  --f:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:var(--f);-webkit-font-smoothing:antialiased;overflow:hidden;word-break:keep-all}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* ---------- player shell ---------- */
+.player{position:fixed;inset:0;background:#000;user-select:none}
+.player.hide-ui{cursor:none}
+.stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:var(--ink);contain:strict}
+
+/* ---------- stage layers ---------- */
+.bg{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#0d111c 0%,#07090F 55%,#040509 100%)}
+.spot{position:absolute;width:1500px;height:1500px;margin:-750px 0 0 -750px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(120,150,220,.16),rgba(70,95,160,.07) 45%,rgba(0,0,0,0) 72%);will-change:transform,opacity}
+.floor{position:absolute;left:0;right:0;bottom:0;height:420px;background:linear-gradient(180deg,rgba(4,5,9,0),rgba(4,5,9,.65))}
+
+.poster{position:absolute;left:0;top:0;width:585px;height:780px;margin:-390px 0 0 -292.5px;border-radius:3px;will-change:transform,opacity,clip-path,filter;
+  box-shadow:0 2px 0 rgba(255,255,255,.04) inset,0 40px 90px rgba(0,0,0,.6),0 12px 30px rgba(0,0,0,.4)}
+.poster canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:3px}
+#cvOv{mix-blend-mode:multiply}
+.poster .sheen{position:absolute;inset:0;border-radius:3px;pointer-events:none;mix-blend-mode:soft-light;opacity:0;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.75) 50%,rgba(255,255,255,0) 65%);background-size:300% 100%;background-repeat:no-repeat}
+.plabel{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:24px;font-weight:500;letter-spacing:-.01em;color:rgba(255,255,255,.82);opacity:0;white-space:nowrap;display:flex;align-items:center;gap:12px}
+.plabel i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.4)}
+.plabel.on i{background:var(--blue-hi);box-shadow:0 0 0 4px rgba(76,141,255,.18)}
+
+/* embed panel */
+.panel{position:absolute;left:1060px;top:0;width:600px;height:1080px;opacity:0}
+.steps{position:absolute;left:0;top:206px;margin:0;padding:0 0 0 28px;list-style:none}
+.steps::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:1px;background:rgba(255,255,255,.12)}
+.steps .bar{position:absolute;left:-1px;top:10px;width:3px;border-radius:2px;background:var(--blue-hi);height:0}
+.steps li{display:flex;align-items:baseline;gap:18px;height:54px;color:rgba(255,255,255,.28)}
+.steps li b{font-weight:400;font-size:27px;letter-spacing:-.02em}
+.steps li span{font-size:15px;font-variant-numeric:tabular-nums;font-weight:500;width:22px;color:rgba(255,255,255,.3)}
+.steps li.on{color:#fff}.steps li.on span{color:var(--blue-hi)}
+.steps li.done{color:rgba(255,255,255,.5)}
+.idbox{position:absolute;left:0;width:600px;top:0;text-align:center;will-change:transform,opacity}
+.idbox small{display:block;font-size:18px;font-weight:500;color:rgba(255,255,255,.5);margin-bottom:14px;letter-spacing:.01em}
+.idbox b{display:block;font-weight:300;font-size:78px;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1}
+#tileBig{position:absolute;left:0;top:0;width:312px;height:312px;will-change:transform,opacity;border-radius:6px}
+.slider{position:absolute;left:90px;width:420px;top:640px;opacity:0}
+.slider .row{display:flex;justify-content:space-between;font-size:17px;color:rgba(255,255,255,.55);margin-bottom:18px}
+.slider .row b{font-weight:500;color:#fff}
+.slider .track{position:relative;height:2px;background:rgba(255,255,255,.14);border-radius:2px}
+.slider .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(76,141,255,.4),var(--blue-hi));border-radius:2px}
+.slider .knob{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(76,141,255,.18),0 4px 14px rgba(0,0,0,.5)}
+
+/* phone */
+.phone{position:absolute;left:0;top:0;width:356px;height:764px;margin:-382px 0 0 -178px;border-radius:60px;padding:10px;will-change:transform,opacity;
+  background:linear-gradient(150deg,#3a404c 0%,#171a21 22%,#0b0d12 60%,#1d2129 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 1px 0 rgba(255,255,255,.22) inset,0 70px 120px rgba(0,0,0,.7),0 24px 40px rgba(0,0,0,.45)}
+.phone::before,.phone::after{content:"";position:absolute;width:4px;border-radius:2px;background:#20242c}
+.phone::before{left:-3px;top:150px;height:64px}.phone::after{right:-3px;top:190px;height:96px}
+.screen{position:relative;width:336px;height:744px;border-radius:50px;overflow:hidden;background:#05060a}
+.screen>canvas{position:absolute;inset:0;width:100%;height:100%}
+.island{position:absolute;left:50%;top:11px;width:108px;height:32px;margin-left:-54px;border-radius:20px;background:#000;z-index:5}
+.status{position:absolute;left:0;right:0;top:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:4px 32px 0 36px;font-size:15px;font-weight:600;z-index:4;letter-spacing:-.01em}
+.status .ic{display:flex;gap:6px;align-items:center}
+.apphead{position:absolute;left:0;right:0;top:58px;display:flex;justify-content:space-between;align-items:center;padding:0 20px;z-index:4}
+.apphead .w{font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.apphead .x{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);display:grid;place-items:center}
+.hint{position:absolute;left:50%;bottom:56px;transform:translateX(-50%);z-index:4;white-space:nowrap;font-size:14px;font-weight:500;padding:10px 16px;border-radius:999px;
+  background:rgba(10,12,18,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:rgba(255,255,255,.92);transition:opacity .3s}
+.homebar{position:absolute;left:50%;bottom:8px;width:122px;height:5px;margin-left:-61px;border-radius:3px;background:rgba(255,255,255,.75);z-index:6}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;border-radius:34px;padding:22px 20px 20px;will-change:transform;
+  background:rgba(22,25,34,.82);backdrop-filter:blur(26px) saturate(1.3);-webkit-backdrop-filter:blur(26px) saturate(1.3);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 -10px 40px rgba(0,0,0,.35);transform:translateY(115%)}
+.sheet .grab{position:absolute;left:50%;top:8px;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(255,255,255,.22)}
+.sheet .top{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--green)}
+.sheet .ok{width:24px;height:24px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.sheet .id{margin:12px 0 16px;font-size:30px;font-weight:500;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.sheet .item{display:flex;align-items:center;gap:13px;padding:12px;border-radius:18px;background:rgba(255,255,255,.06)}
+.sheet .item canvas{width:44px;height:58px;border-radius:4px;flex:none;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.sheet .item b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em}
+.sheet .item small{display:block;margin-top:4px;font-size:13px;color:rgba(255,255,255,.55)}
+.sheet .item svg{margin-left:auto;opacity:.45}
+.sheet .btn{margin-top:12px;height:50px;border-radius:16px;background:var(--blue);display:grid;place-items:center;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.glare{position:absolute;inset:0;border-radius:50px;pointer-events:none;z-index:7;background:linear-gradient(125deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 28%)}
+
+/* analytics dashboard */
+.dash{position:absolute;left:760px;top:196px;width:1060px;height:660px;border-radius:30px;opacity:0;will-change:transform,opacity;
+  background:linear-gradient(180deg,rgba(26,30,42,.86),rgba(16,19,28,.86));backdrop-filter:blur(30px) saturate(1.2);-webkit-backdrop-filter:blur(30px) saturate(1.2);
+  box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 1px 0 rgba(255,255,255,.1) inset,0 60px 120px rgba(0,0,0,.55)}
+.dh{position:absolute;left:40px;right:40px;top:34px;display:flex;justify-content:space-between;align-items:center}
+.dt{display:flex;align-items:center;gap:16px}
+.dt canvas{width:40px;height:53px;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.dt b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.dt small{display:block;margin-top:5px;font-size:15px;color:rgba(255,255,255,.5);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.dr{display:flex;align-items:center;gap:16px}
+.sample{font-size:14px;font-weight:500;color:rgba(255,255,255,.45)}
+.range{display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.06)}
+.range span{padding:7px 14px;border-radius:9px;font-size:14px;font-weight:500;color:rgba(255,255,255,.5)}
+.range span.on{background:rgba(255,255,255,.12);color:#fff}
+.ds{position:absolute;left:40px;right:40px;top:132px;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:30px;border-bottom:1px solid rgba(255,255,255,.07)}
+.dbig small,.minis small{display:block;font-size:16px;font-weight:500;color:rgba(255,255,255,.5);margin-bottom:10px}
+.dbig b{display:inline-block;font-size:76px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.delta{display:inline-flex;align-items:center;gap:10px;margin-left:18px;font-size:15px;color:rgba(255,255,255,.5);vertical-align:8px}
+.delta i{font-style:normal;font-weight:600;color:var(--green);padding:5px 10px;border-radius:8px;background:rgba(52,195,143,.12)}
+.minis{display:flex;gap:56px;padding-bottom:4px}
+.minis b{font-size:34px;font-weight:400;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.minis em{font-style:normal;font-size:15px;color:rgba(255,255,255,.45);margin-left:8px}
+.chart{position:absolute;left:40px;right:40px;bottom:30px;height:300px}
+.chart canvas{width:980px;height:300px}
+.tip{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:10px 14px;border-radius:12px;background:#fff;color:#0E1220;white-space:nowrap;opacity:0;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center}
+.tip small{display:block;font-size:13px;font-weight:500;color:rgba(14,18,32,.55)}
+.tip b{display:block;margin-top:2px;font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tip::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;margin-left:-6px;background:#fff;transform:rotate(45deg);border-radius:2px}
+.fly{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;opacity:0;
+  box-shadow:0 0 0 4px rgba(76,141,255,.35),0 0 24px 6px rgba(76,141,255,.55)}
+.fly.tr{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--blue-hi);box-shadow:0 0 12px 2px rgba(76,141,255,.5)}
+
+/* captions */
+.cap{position:absolute;left:0;right:0;bottom:74px;text-align:center;font-size:38px;font-weight:400;letter-spacing:-.02em;line-height:1.35;color:rgba(255,255,255,.95);
+  opacity:0;will-change:opacity,transform,filter;text-shadow:0 2px 24px rgba(0,0,0,.6)}
+
+/* end card */
+.endcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:30px;pointer-events:none}
+.endcard>*{opacity:0;will-change:opacity,transform}
+.brand{display:flex;align-items:center;gap:22px}
+.brand svg{width:106px;height:64px;flex:none}
+.brand b{font-size:84px;font-weight:800;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.brand b i,.apphead .w i{font-style:normal;color:#4C8DFF}
+.tag{margin-top:44px;font-size:38px;font-weight:300;letter-spacing:-.025em}
+.sub{margin-top:18px;font-size:20px;font-weight:500;color:rgba(255,255,255,.5);letter-spacing:.01em}
+
+.grain{position:absolute;inset:-20px;pointer-events:none;opacity:.06;mix-blend-mode:overlay}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+.black{position:absolute;inset:0;background:#000;pointer-events:none}
+
+/* ---------- controls ---------- */
+.ctrl{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:40px 28px 22px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.7));
+  display:flex;align-items:center;gap:18px;transition:opacity .5s,transform .5s}
+.hide-ui .ctrl{opacity:0;transform:translateY(10px)}
+.ctrl .pp{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);display:grid;place-items:center;flex:none;transition:background .3s}
+.ctrl .pp:hover{background:rgba(255,255,255,.24)}
+.time{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.8);width:92px;flex:none}
+.scrub{position:relative;flex:1;height:30px;cursor:pointer;display:flex;align-items:center}
+.scrub .tr{position:relative;width:100%;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:visible}
+.scrub .pl{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#fff}
+.scrub .tk{position:absolute;top:-3px;width:2px;height:10px;margin-left:-1px;border-radius:1px;background:rgba(255,255,255,.45)}
+.scrub .hd{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);transform:scale(0);transition:transform .2s}
+.scrub:hover .hd,.scrub.drag .hd{transform:scale(1)}
+.lang{display:inline-flex;height:32px;padding:2px;border-radius:999px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);flex:none}
+.lang button{min-width:42px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:rgba(255,255,255,.7);transition:background .3s,color .3s}
+.lang button[aria-pressed="true"]{background:#fff;color:#000}
+.fs{width:36px;height:36px;display:grid;place-items:center;flex:none;opacity:.8}
+.fs:hover{opacity:1}
+.big{position:fixed;left:50%;top:50%;z-index:9;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:rgba(255,255,255,.16);
+  backdrop-filter:blur(16px);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .4s,transform .4s;transform:scale(.9)}
+.paused-end .big{opacity:1;pointer-events:auto;transform:none}
+</style>
+</head>
+<body>
+<div class="player" id="player">
+  <div class="stage" id="stage">
+    <div class="bg"></div>
+    <div class="spot" id="spot"></div>
+    <div class="floor"></div>
+
+    <div class="poster" id="posterB"><canvas id="cvB" width="900" height="1200"></canvas></div>
+    <div class="poster" id="posterA"><canvas id="cvA" width="900" height="1200"></canvas><canvas id="cvOv" width="900" height="1200"></canvas><div class="sheen" id="sheen"></div></div>
+    <div class="plabel" id="labB"><i></i><span data-k="orig">원본</span></div>
+    <div class="plabel on" id="labA"><i></i><span data-k="withId">ID 삽입</span></div>
+
+    <div class="panel" id="panel">
+      <ol class="steps" id="steps">
+        <div class="bar" id="stepBar"></div>
+        <li><span>01</span><b data-k="s1">ID 발급</b></li>
+        <li><span>02</span><b data-k="s2">신호로 변환</b></li>
+        <li><span>03</span><b data-k="s3">그림 전체에 새기기</b></li>
+        <li><span>04</span><b data-k="s4">보이지 않게</b></li>
+      </ol>
+      <div class="idbox" id="idbox"><small data-k="issued">발급된 ID</small><b id="idText">1-7K3M9QX2T</b></div>
+      <div class="slider" id="slider">
+        <div class="row"><span data-k="strength">신호 세기</span><b id="sliderState" data-k="visible">보임</b></div>
+        <div class="track"><div class="fill" id="sFill"></div><div class="knob" id="sKnob"></div></div>
+      </div>
+    </div>
+    <canvas id="tileBig" width="624" height="624"></canvas>
+
+    <div class="phone" id="phone">
+      <div class="screen">
+        <canvas id="cvView" width="672" height="1488"></canvas>
+        <div class="island"></div>
+        <div class="status"><span>9:41</span><span class="ic">
+          <svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="#fff"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.2A10.2 10.2 0 0 0 8 .5C5.2.5 2.7 1.6.8 3.4L2 4.6a8.5 8.5 0 0 1 6-2.4Zm0 3.4c1.4 0 2.6.5 3.6 1.4l1.2-1.2A6.8 6.8 0 0 0 8 3.9c-1.9 0-3.6.7-4.8 1.9L4.4 7c1-.9 2.2-1.4 3.6-1.4Zm0 3.4c-.6 0-1.1.2-1.4.6L8 11l1.4-1.4c-.3-.4-.8-.6-1.4-.6Z"/></svg>
+          <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3.5" stroke="#fff" opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#fff"/><path d="M24.5 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="#fff" opacity=".45"/></svg>
+        </span></div>
+        <div class="apphead"><span class="w">GOYOO<i> AI</i></span><span class="x"><svg width="10" height="10" viewBox="0 0 10 10" stroke="#fff" stroke-width="1.6"><path d="M1 1l8 8M9 1 1 9"/></svg></span></div>
+        <div class="hint" id="hint" data-k="hint">이미지에 카메라를 비춰 주세요</div>
+        <div class="sheet" id="sheet">
+          <div class="grab"></div>
+          <div class="top"><span class="ok"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#07090F" stroke-width="2"><path d="M2.5 6.3 5 8.6l4.6-5"/></svg></span><span data-k="read">ID를 읽었습니다</span></div>
+          <div class="id" id="sheetId">1-7K3M9QX2T</div>
+          <div class="item"><canvas id="thumb" width="88" height="116"></canvas><div><b data-k="itemT">빛의 결</b><small data-k="itemS">전시 포스터 · 서울 성수</small></div>
+            <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="#fff" stroke-width="1.8"><path d="m1 1 6 6-6 6"/></svg></div>
+          <div class="btn" data-k="open">연결된 정보 보기</div>
+        </div>
+        <div class="homebar"></div>
+        <div class="glare"></div>
+      </div>
+    </div>
+
+    <div class="dash" id="dash">
+      <div class="dh">
+        <div class="dt"><canvas id="dthumb" width="80" height="106"></canvas><div><b data-k="itemT">빛의 결</b><small>ID 1-7K3M9QX2T</small></div></div>
+        <div class="dr"><span class="sample" data-k="sample">예시 데이터</span><div class="range"><span data-k="r7">7일</span><span class="on" data-k="r30">30일</span><span data-k="r90">90일</span></div></div>
+      </div>
+      <div class="ds">
+        <div class="dbig"><small data-k="dTotal">총 스캔</small><b id="dTotal">0</b><span class="delta"><i>▲ 18.2%</i><span data-k="dDelta">직전 30일 대비</span></span></div>
+        <div class="minis"><div><small data-k="dAvg">일 평균</small><b id="dAvg">0</b></div><div><small data-k="dPeak">최고</small><b id="dPeak">0</b><em id="dPeakD"></em></div><div><small data-k="dToday">오늘</small><b id="dToday">0</b></div></div>
+      </div>
+      <div class="chart"><canvas id="dChart" width="1960" height="600"></canvas><div class="tip" id="dTip"><small id="dTipD"></small><b id="dTipV"></b></div></div>
+    </div>
+    <div id="flyWrap"></div>
+
+    <div class="endcard" id="endcard">
+      <div class="brand" id="eBrand">
+        <svg viewBox="0 0 66 40" fill="none" aria-hidden="true"><circle opacity=".8" cx="20" cy="20" r="20" fill="#2E6FD8"/><circle opacity=".8" cx="46" cy="20" r="20" fill="#22B8CF"/></svg>
+        <b>GOYOO<i> AI</i></b>
+      </div>
+      <div class="tag" id="eTag" data-k="tag">보이지 않게 새기고, AI 비전이 읽어 냅니다.</div>
+      <div class="sub" id="eSub" data-k="sub">AI 기반 아이덴티티 솔루션</div>
+    </div>
+
+    <div class="cap" id="cap"></div>
+    <div class="vig"></div>
+    <div class="grain" id="grain"></div>
+    <div class="black" id="black"></div>
+  </div>
+
+  <button class="big" id="bigBtn" aria-label="Replay"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/></svg></button>
+  <div class="ctrl" id="ctrl">
+    <button class="pp" id="pp" aria-label="Play or pause"></button>
+    <div class="time" id="time">0:00 / 0:30</div>
+    <div class="scrub" id="scrub"><div class="tr" id="tr"><div class="pl" id="pl"></div><div class="hd" id="hd"></div></div></div>
+    <div class="lang" role="group" aria-label="Language"><button data-lang="ko" aria-pressed="true">KO</button><button data-lang="en" aria-pressed="false">EN</button></div>
+    <button class="fs" id="fsBtn" aria-label="Fullscreen"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.6"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5"/></svg></button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const DUR = 36;
+const ID = '1-7K3M9QX2T';
+const ALPH = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/* ------------------------------------------------------------------ text */
+const TXT = {
+  ko: {
+    orig: '원본', withId: 'ID 삽입', s1: 'ID 발급', s2: '신호로 변환', s3: '그림 전체에 새기기', s4: '보이지 않게',
+    issued: '발급된 ID', strength: '신호 세기', visible: '보임', invisible: '보이지 않음',
+    hint: '이미지에 카메라를 비춰 주세요', read: 'ID를 읽었습니다', itemT: '빛의 결', itemS: '전시 포스터 · 서울 성수', open: '연결된 정보 보기',
+    tag: '보이지 않게 새기고, AI 비전이 읽어 냅니다.', sub: 'AI 기반 아이덴티티 솔루션',
+    c1: '여기, 한 장의 이미지가 있습니다.',
+    c2: '원본을 스캔하면, 아무 반응이 없습니다.',
+    c3: '이 이미지에 고유한 ID를 발급하고,',
+    c4: '눈에 보이지 않는 신호로 그림 전체에 새깁니다.',
+    c5: '두 이미지, 차이가 보이시나요?',
+    c6: 'ID가 새겨진 이미지는 AI 비전이 바로 읽어 냅니다.',
+    c7: '스캔 하나하나가 데이터로 모여, 바로 집계하고 분석할 수 있습니다.',
+    sample: '예시 데이터', r7: '7일', r30: '30일', r90: '90일', dTotal: '총 스캔', dDelta: '직전 30일 대비', dAvg: '일 평균', dPeak: '최고', dToday: '오늘',
+    today: '오늘', unit: n => n + '회',
+    title: 'GOYOO AI · 소개 영상',
+  },
+  en: {
+    orig: 'Original', withId: 'With ID', s1: 'Issue an ID', s2: 'Encode as a signal', s3: 'Embed across the image', s4: 'Make it invisible',
+    issued: 'Issued ID', strength: 'Signal strength', visible: 'Visible', invisible: 'Invisible',
+    hint: 'Point the camera at an image', read: 'ID recognized', itemT: 'Layers of Light', itemS: 'Exhibition poster · Seongsu, Seoul', open: 'Open linked info',
+    tag: 'Embedded invisibly. Read by AI vision.', sub: 'AI-powered identity solution',
+    c1: 'Here is an image.',
+    c2: 'Scan the original, and nothing happens.',
+    c3: 'We issue this image a unique ID,',
+    c4: 'and write it across the whole picture as an invisible signal.',
+    c5: 'Can you tell the two apart?',
+    c6: 'Once the ID is in, AI vision reads it instantly.',
+    c7: 'Every scan becomes data, ready to aggregate and analyze.',
+    sample: 'Sample data', r7: '7D', r30: '30D', r90: '90D', dTotal: 'Total scans', dDelta: 'vs. previous 30 days', dAvg: 'Daily average', dPeak: 'Peak', dToday: 'Today',
+    today: 'Today', unit: n => n + ' scans',
+    title: 'GOYOO AI · Intro video',
+  },
+};
+let LANG = 'ko';
+try { LANG = localStorage.getItem('goyoo-video-lang') || 'ko'; } catch (e) {}
+const CAPS = [['c1', .8, 3.5], ['c2', 4.6, 8.3], ['c3', 9.0, 12.9], ['c4', 13.0, 16.0], ['c5', 16.6, 18.7], ['c6', 20.0, 25.5], ['c7', 27.0, 31.5]];
+function applyLang(l) {
+  LANG = TXT[l] ? l : 'ko';
+  document.documentElement.lang = LANG; document.title = TXT[LANG].title;
+  document.querySelectorAll('[data-k]').forEach(el => { const v = TXT[LANG][el.dataset.k]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  capKey = ''; sliderKey = ''; dashKey = '';
+  try { localStorage.setItem('goyoo-video-lang', LANG); } catch (e) {}
+  if (!playing) render(t);
+}
+
+/* ------------------------------------------------------------------ math */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const eio = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const eout = u => 1 - Math.pow(1 - u, 3);
+const eexp = u => u >= 1 ? 1 : 1 - Math.pow(2, -10 * u);
+const eback = u => { const c = 1.4; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+const seg = (t, a, b, f = eio) => f(clamp((t - a) / (b - a)));
+function kf(track, t) {
+  if (t <= track[0][0]) return track[0].slice(1);
+  for (let i = 0; i < track.length - 1; i++) {
+    const A = track[i], B = track[i + 1];
+    if (t < B[0]) { const u = eio((t - A[0]) / (B[0] - A[0])); return A.slice(1).map((v, k) => lerp(v, B[k + 1], u)); }
+  }
+  return track[track.length - 1].slice(1);
+}
+const hash = (i, j, s = 0) => { const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+
+/* ------------------------------------------------------------------ the hidden tile: 12 x 12 cells */
+const N = 12;
+const CELL = [];
+for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+  const pn = hash(i + 4.1, j + 1.37, 3) > .5 ? 1 : -1;
+  const ref = .5 * Math.sin(2 * Math.PI * (i * 3 + j * 5) / N) + .5 * Math.sin(2 * Math.PI * (i * 7 - j * 2) / N);
+  CELL.push(pn * .65 + ref * .35);
+}
+function cellColor(v, a = 1) {
+  const u = .5 + .5 * v;
+  let r = lerp(12, 58, u), g = lerp(20, 120, u), b = lerp(42, 246, u);
+  if (u > .78) { const w = (u - .78) / .22; r = lerp(r, 205, w); g = lerp(g, 225, w); b = lerp(b, 255, w); }
+  return `rgba(${r | 0},${g | 0},${b | 0},${a})`;
+}
+function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+// pattern tile as it lives inside the poster (100 poster px per tile)
+const TILE = 100;
+const tileCv = document.createElement('canvas'); tileCv.width = tileCv.height = 200;
+(() => {
+  const x = tileCv.getContext('2d'), c = 200 / N;
+  x.fillStyle = '#0a1022'; x.fillRect(0, 0, 200, 200);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { x.fillStyle = cellColor(CELL[j * N + i]); rr(x, i * c + 1.2, j * c + 1.2, c - 2.4, c - 2.4, 2.5); x.fill(); }
+  x.strokeStyle = 'rgba(34,184,207,.85)'; x.lineWidth = 2; x.strokeRect(1, 1, 198, 198);
+  x.fillStyle = '#34C38F'; x.fillRect(0, 0, 54, 7); x.fillRect(0, 0, 7, 54);
+})();
+
+/* ------------------------------------------------------------------ artwork: an original exhibition poster */
+const W = 900, H = 1200;
+const cvA = $('#cvA'), cvB = $('#cvB'), cvOv = $('#cvOv');
+const orig = document.createElement('canvas'); orig.width = W; orig.height = H;
+const embd = document.createElement('canvas'); embd.width = W; embd.height = H;
+
+function renderSilk() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const gl = c.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+  if (!gl) return null;
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs = `precision highp float;uniform vec2 R;
+  float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+  float ns(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),u.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),u.x),u.y);}
+  float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+  float Hf(vec2 p){vec2 q=vec2(fbm(p+vec2(0.,.4)),fbm(p+vec2(5.2,1.3)));float f=fbm(p*.75+2.1*q+vec2(.3,0.));return .5+.5*sin(f*6.4+p.x*1.1-p.y*.5);}
+  void main(){
+    vec2 uv=gl_FragCoord.xy/R; vec2 p=gl_FragCoord.xy/R.y*1.25+vec2(2.3,.8);
+    float e=.004,h=Hf(p),hx=Hf(p+vec2(e,0.)),hy=Hf(p+vec2(0.,e));
+    vec3 n=normalize(vec3(-(hx-h)/e*.05,-(hy-h)/e*.05,1.));
+    vec3 L=normalize(vec3(-.5,.6,.65));float dif=clamp(dot(n,L),0.,1.);
+    vec3 pearl=mix(vec3(.90,.92,.97),vec3(1.,1.,1.),h);
+    vec3 sh=mix(vec3(.24,.29,.47),vec3(.42,.36,.52),uv.x);
+    vec3 col=mix(sh,pearl,smoothstep(.1,.95,dif*1.05+.05));
+    float film=h*1.15+n.x*1.1-n.y*.7;
+    vec3 ir=.5+.5*cos(6.28318*(film+vec3(0.,.33,.67)));
+    float gz=clamp(1.-n.z,0.,1.);
+    col=mix(col,col*(.68+.66*ir),clamp(gz*3.6+.12,0.,.6));
+    col+=pow(max(dot(reflect(-L,n),vec3(0,0,1)),0.),26.)*.32;
+    float paper=smoothstep(.40,.22,uv.y);
+    col=mix(col,vec3(.955,.958,.965),paper*.94);
+    col*=1.-.10*pow(length((uv-.5)*vec2(1.,.8))*1.4,2.);
+    gl_FragColor=vec4(col,1.);
+  }`;
+  const sh = (ty, s) => { const o = gl.createShader(ty); gl.shaderSource(o, s); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; };
+  const v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return null;
+  const pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.uniform2f(gl.getUniformLocation(pr, 'R'), W, H); gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  return c;
+}
+function composePoster() {
+  const x = orig.getContext('2d');
+  const silk = renderSilk();
+  if (silk) x.drawImage(silk, 0, 0);
+  else { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#dfe6f6'); g.addColorStop(.6, '#9aa8d0'); g.addColorStop(1, '#f2f3f6'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  const F = getComputedStyle(document.body).fontFamily;
+  const ink = '#0E1220';
+  x.fillStyle = 'rgba(14,18,32,.78)'; x.textBaseline = 'alphabetic';
+  x.font = `600 21px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '4px';
+  x.fillText('EXHIBITION 2026', 62, 92);
+  x.textAlign = 'right'; x.fillText('NO. 07', W - 62, 92); x.textAlign = 'left';
+  if ('letterSpacing' in x) x.letterSpacing = '0px';
+  x.fillStyle = 'rgba(14,18,32,.22)'; x.fillRect(62, 846, W - 124, 1.5);
+  x.fillStyle = ink; x.font = `700 156px ${F}`; if ('letterSpacing' in x) x.letterSpacing = '-7px';
+  x.fillText('빛의 결', 54, 1018);
+  if ('letterSpacing' in x) x.letterSpacing = '-0.5px';
+  x.font = `400 40px ${F}`; x.fillStyle = 'rgba(14,18,32,.85)'; x.fillText('Layers of Light', 62, 1096);
+  x.textAlign = 'right'; x.font = `600 30px ${F}`; x.fillStyle = ink; x.fillText('04.11 ~ 05.30', W - 62, 1010);
+  x.font = `500 24px ${F}`; x.fillStyle = 'rgba(14,18,32,.6)'; x.fillText('서울 성수', W - 62, 1050);
+  x.textAlign = 'left';
+  x.font = `500 18px ${F}`; x.fillStyle = 'rgba(14,18,32,.45)'; x.fillText('LIGHT · SURFACE · MEMORY', 62, 1148);
+  // the embedded copy: the same pixels plus a real, faint, repeating ID signal
+  const e = embd.getContext('2d'); e.drawImage(orig, 0, 0);
+  const im = e.getImageData(0, 0, W, H), d = im.data, c = TILE / N;
+  for (let y = 0; y < H; y++) { const cj = ((y % TILE) / c) | 0;
+    for (let xx = 0; xx < W; xx++) { const ci = ((xx % TILE) / c) | 0, v = CELL[cj * N + ci] * 1.8, k = (y * W + xx) * 4;
+      d[k] += v * .7; d[k + 1] += v; d[k + 2] += v * 1.3; } }
+  e.putImageData(im, 0, 0);
+  cvA.getContext('2d').drawImage(orig, 0, 0);
+  cvB.getContext('2d').drawImage(orig, 0, 0);
+  const th = $('#thumb').getContext('2d'); th.drawImage(orig, 0, 0, 88, 116);
+  $('#dthumb').getContext('2d').drawImage(orig, 0, 0, 80, 106);
+}
+
+/* ------------------------------------------------------------------ grain */
+(() => { const c = document.createElement('canvas'); c.width = c.height = 220; const x = c.getContext('2d'), im = x.createImageData(220, 220);
+  for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+  x.putImageData(im, 0, 0); $('#grain').style.backgroundImage = `url(${c.toDataURL()})`; })();
+
+/* ------------------------------------------------------------------ choreography */
+// [time, x, y, scale, opacity]
+const TR_A = [[0, 960, 520, .965, 1], [3.4, 960, 520, 1, 1], [4.3, 700, 520, 1, 1], [8.3, 700, 520, 1.012, 1], [9.1, 620, 520, 1, 1], [16.3, 620, 520, 1, 1],
+  [17.3, 1360, 520, .84, 1], [18.5, 1360, 520, .84, 1], [19.4, 700, 520, 1, 1], [25.6, 700, 520, 1.012, 1], [26.5, 560, 520, .96, 0], [36, 560, 520, .96, 0]];
+const TR_B = [[16.2, 620, 520, 1, 0], [16.45, 620, 520, 1, 1], [17.3, 560, 520, .84, 1], [18.5, 560, 520, .84, 1], [19.3, 300, 520, .84, 0]];
+// [time, x, y, rotation, opacity, scale]
+const TR_P = [[0, 1330, 1500, 9, 1, 1], [3.9, 1330, 1500, 9, 1, 1], [4.85, 1330, 540, -4, 1, 1], [7.9, 1330, 540, -4, 1, 1], [8.75, 1330, 1500, 7, 1, 1],
+  [18.9, 1330, 1500, 9, 1, 1], [19.85, 1330, 540, -4, 1, 1], [25.6, 1330, 540, -4, 1, 1], [26.7, 450, 548, -2, 1, .86], [31.6, 450, 548, -2, 1, .86], [32.4, 450, 620, -2, 0, .86]];
+// spotlight after the poster leaves
+const TR_S = [[25.6, 700, 520], [26.6, 1180, 530], [31.8, 1180, 530], [32.6, 960, 500]];
+
+const posterA = $('#posterA'), posterB = $('#posterB'), labA = $('#labA'), labB = $('#labB'), spot = $('#spot'), sheen = $('#sheen');
+const panel = $('#panel'), stepsLis = [...document.querySelectorAll('#steps li')], stepBar = $('#stepBar'), idbox = $('#idbox'), idText = $('#idText');
+const tileBig = $('#tileBig'), tbx = tileBig.getContext('2d'), slider = $('#slider'), sFill = $('#sFill'), sKnob = $('#sKnob'), sliderState = $('#sliderState');
+const phone = $('#phone'), view = $('#cvView').getContext('2d'), hint = $('#hint'), sheet = $('#sheet');
+const cap = $('#cap'), black = $('#black'), grain = $('#grain');
+const eBrand = $('#eBrand'), eTag = $('#eTag'), eSub = $('#eSub');
+const ovx = cvOv.getContext('2d');
+let capKey = '', sliderKey = '', ovDirty = true;
+
+const PW = 585, PH = 780, PS = PW / W; // poster css size and px scale
+
+function place(el, x, y, s, op, extra = '') {
+  el.style.transform = `translate(${x.toFixed(2)}px,${y.toFixed(2)}px) scale(${s.toFixed(4)})${extra}`;
+  el.style.opacity = op.toFixed(3);
+}
+
+function render(t) {
+  /* posters */
+  const [ax, ay, as, aop] = kf(TR_A, t);
+  const reveal = seg(t, .25, 2.1, eexp);
+  place(posterA, ax, ay, as * lerp(.985, 1, reveal), aop);
+  posterA.style.clipPath = reveal < 1 ? `inset(${((1 - reveal) * 100).toFixed(2)}% 0 0 0 round 3px)` : 'none';
+  const [bx, by, bs, bop] = t < 16.2 || t > 19.3 ? [0, 0, 1, 0] : kf(TR_B, t);
+  place(posterB, bx, by, bs, bop);
+  const lab = seg(t, 17.0, 17.5) * (1 - seg(t, 18.4, 18.8));
+  place(labA, ax, ay - PH * as / 2 - 42, 1, lab); place(labB, bx, by - PH * bs / 2 - 42, 1, lab * (bop > .5 ? 1 : bop));
+  // light follows the poster
+  const [spx, spy] = t < 25.6 ? [ax, ay] : kf(TR_S, t);
+  spot.style.transform = `translate(${spx}px,${spy}px)`; spot.style.opacity = (reveal * (1 - seg(t, 32.2, 33) * .5)).toFixed(3);
+  // sheen passes
+  const sh1 = seg(t, 1.1, 2.8, x => x), sh2 = seg(t, 16.9, 18.1, x => x);
+  const shp = t < 9 ? sh1 : sh2;
+  sheen.style.opacity = (Math.sin(Math.PI * shp) * .9).toFixed(3);
+  sheen.style.backgroundPosition = `${(100 - shp * 100).toFixed(1)}% 0`;
+
+  /* embed panel */
+  const pOp = seg(t, 8.9, 9.5) * (1 - seg(t, 16.0, 16.5));
+  panel.style.opacity = pOp.toFixed(3);
+  const sIdx = t < 11 ? 0 : t < 13 ? 1 : t < 15.1 ? 2 : 3;
+  stepsLis.forEach((li, i) => { li.classList.toggle('on', i === sIdx); li.classList.toggle('done', i < sIdx); });
+  stepBar.style.transform = `translateY(${sIdx * 54 - 10}px)`; stepBar.style.height = '34px';
+  // ID issue: scramble into place
+  const idIn = seg(t, 9.3, 9.8), idUp = seg(t, 11.0, 11.6);
+  const rev = clamp((t - 9.6) / 1.1);
+  let s = '1-';
+  for (let i = 2; i < ID.length; i++) s += (i - 2) / 9 < rev ? ID[i] : ALPH[(hash(i, Math.floor(t * 22), 9) * 32) | 0];
+  if (idText.textContent !== s) idText.textContent = s;
+  idbox.style.transform = `translateY(${lerp(lerp(560, 540, idIn), 432, idUp).toFixed(1)}px) scale(${lerp(1, .42, idUp).toFixed(3)})`;
+  idbox.style.opacity = (idIn * (1 - seg(t, 12.9, 13.3))).toFixed(3);
+  // tile builds from the ID, then flies onto the poster
+  const build = clamp((t - 11.2) / 1.5), fly = seg(t, 13.0, 13.85);
+  if (t > 11.1 && t < 13.9) {
+    tbx.clearRect(0, 0, 624, 624);
+    const c = 624 / N;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const d = ((i + j) / (2 * N - 2)) * .7 + hash(i, j, 5) * .3;
+      const a = clamp((build - d * .75) / .25); if (a <= 0) continue;
+      const sc = .4 + .6 * eout(a), w = (c - 6) * sc;
+      tbx.fillStyle = cellColor(CELL[j * N + i], a);
+      rr(tbx, i * c + c / 2 - w / 2, j * c + c / 2 - w / 2, w, w, 6); tbx.fill();
+    }
+    if (build > .9) { const a = clamp((build - .9) / .1); tbx.strokeStyle = `rgba(34,184,207,${.9 * a})`; tbx.lineWidth = 3; tbx.strokeRect(1.5, 1.5, 621, 621);
+      tbx.fillStyle = `rgba(52,195,143,${a})`; tbx.fillRect(0, 0, 160, 18); tbx.fillRect(0, 0, 18, 160); }
+  }
+  // fly: from panel centre (1360, 690) size 312 to the poster's first tile
+  const fx = 1060 + 300, fy = 690;
+  const tx = ax - PW / 2 + TILE * PS / 2, ty = ay - PH / 2 + TILE * PS / 2;
+  const tsz = lerp(312, TILE * PS, fly);
+  const tcx = lerp(fx, tx, fly), tcy = lerp(fy, ty, fly) - Math.sin(Math.PI * fly) * 60;
+  tileBig.style.transform = `translate(${(tcx - 156).toFixed(1)}px,${(tcy - 156).toFixed(1)}px) scale(${(tsz / 312).toFixed(4)})`;
+  tileBig.style.opacity = (t > 11.1 && t < 13.9 ? seg(t, 11.1, 11.3) * (1 - seg(t, 13.75, 13.9)) : 0).toFixed(3);
+  // signal-strength slider
+  const slOp = seg(t, 14.8, 15.2) * (1 - seg(t, 16.0, 16.4)), knob = 1 - seg(t, 15.2, 16.0);
+  slider.style.opacity = slOp.toFixed(3);
+  sFill.style.width = knob * 100 + '%'; sKnob.style.left = knob * 100 + '%';
+  const sk = knob < .08 ? 'invisible' : 'visible';
+  if (sk !== sliderKey) { sliderKey = sk; sliderState.textContent = TXT[LANG][sk]; }
+
+  /* residual overlay on the poster: the tile repeats across the whole picture */
+  const wave = seg(t, 13.7, 15.0, x => x), strength = 1 - seg(t, 15.2, 16.0);
+  if (t > 13.6 && t < 16.1) {
+    ovx.clearRect(0, 0, W, H);
+    const nx = W / TILE, ny = H / TILE;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const d = (i + j) / (nx + ny - 2);
+      const a = clamp((wave * 1.3 - d) / .3) * strength; if (a <= 0) continue;
+      ovx.globalAlpha = a * .92; ovx.drawImage(tileCv, i * TILE, j * TILE, TILE, TILE);
+    }
+    ovx.globalAlpha = 1; ovDirty = true;
+  } else if (ovDirty) { ovx.clearRect(0, 0, W, H); ovDirty = false; }
+
+  /* phone */
+  const [px, py, prot, pop, psc] = kf(TR_P, t);
+  place(phone, px, py, psc, pop, ` rotate(${prot.toFixed(2)}deg)`);
+  const scan2 = t > 12;
+  const ent = scan2 ? seg(t, 18.9, 20.0, eout) : seg(t, 3.9, 5.0, eout);
+  const lk = scan2 ? seg(t, 21.3, 21.75, eout) : 0;
+  const sheetU = scan2 ? seg(t, 22.0, 22.75, eback) : 0;
+  sheet.style.transform = `translateY(${((1 - sheetU) * 115).toFixed(2)}%)`;
+  hint.style.opacity = (1 - seg(t, 21.2, 21.5) * (scan2 ? 1 : 0)).toFixed(3);
+  if (py < 1450) drawView(t, scan2, ent, lk);
+
+  renderDash(t, px, py, psc, prot);
+
+  /* captions */
+  let ck = '', ca = 0;
+  for (const [k, a, b] of CAPS) if (t >= a - .05 && t <= b + .05) { ck = k; ca = seg(t, a, a + .45, eout) * (1 - seg(t, b - .4, b)); }
+  if (ck !== capKey) { capKey = ck; cap.textContent = ck ? TXT[LANG][ck] : ''; }
+  cap.style.opacity = ca.toFixed(3);
+  cap.style.transform = `translateY(${((1 - ca) * 10).toFixed(1)}px)`;
+  cap.style.filter = ca < 1 ? `blur(${((1 - ca) * 6).toFixed(1)}px)` : 'none';
+
+  /* end card */
+  const b1 = seg(t, 32.6, 33.5, eout), b2 = seg(t, 33.4, 34.2, eout), b3 = seg(t, 33.8, 34.6, eout);
+  place(eBrand, 0, (1 - b1) * 18, lerp(.97, 1, b1), b1);
+  place(eTag, 0, (1 - b2) * 14, 1, b2);
+  place(eSub, 0, (1 - b3) * 10, 1, b3);
+
+  black.style.opacity = (1 - seg(t, 0, .5)).toFixed(3);
+  grain.style.transform = `translate(${(hash(1, Math.floor(t * 12)) * 20 - 10).toFixed(1)}px,${(hash(2, Math.floor(t * 12)) * 20 - 10).toFixed(1)}px)`;
+}
+
+/* ------------------------------------------------------------------ analytics: scans over time (sample data) */
+const DAYS = 30, TOTAL = 12486;
+const SERIES = (() => {
+  const raw = [];
+  for (let i = 0; i < DAYS; i++) {
+    const trend = 0.55 + 0.75 * (1 - Math.exp(-i / 9));
+    const dow = (i % 7 === 5 || i % 7 === 6) ? 1.32 : 1;
+    const n = 0.88 + 0.24 * hash(i, 3, 11);
+    raw.push(trend * dow * n);
+  }
+  raw[DAYS - 1] = raw[DAYS - 2] * 1.06;
+  const sum = raw.reduce((a, b) => a + b, 0);
+  const v = raw.map(x => Math.round(x / sum * TOTAL));
+  v[DAYS - 1] += TOTAL - v.reduce((a, b) => a + b, 0);
+  return v;
+})();
+const DATE = i => { const d = new Date(2026, 3, 11 + i); return `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`; };
+const PEAK_I = SERIES.indexOf(Math.max(...SERIES));
+const AVG = Math.round(TOTAL / DAYS), TODAY = SERIES[DAYS - 1];
+const YMAX = Math.ceil(Math.max(...SERIES) * 1.12 / 200) * 200;
+const dash = $('#dash'), dChart = $('#dChart').getContext('2d'), dTip = $('#dTip'), dTipD = $('#dTipD'), dTipV = $('#dTipV');
+const dTotal = $('#dTotal'), dAvg = $('#dAvg'), dPeak = $('#dPeak'), dPeakD = $('#dPeakD'), dToday = $('#dToday');
+const flyWrap = $('#flyWrap');
+const FLY = Array.from({ length: 9 }, (_, i) => { const d = document.createElement('div'); d.className = 'fly' + (i ? ' tr' : ''); flyWrap.appendChild(d); return d; });
+const CW = 980, CH = 300, PL = 54, PR = 16, PT = 22, PB = 34, PWc = CW - PL - PR, PHc = CH - PT - PB;
+const ptX = i => PL + PWc * i / (DAYS - 1), ptY = v => PT + PHc * (1 - v / YMAX);
+const fmtN = n => Math.round(n).toLocaleString('en-US');
+let dashKey = '';
+function curvePath(ctx, pts) {
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    ctx.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+  }
+}
+function renderDash(t, px, py, psc, prot) {
+  const dIn = seg(t, 26.2, 27.0, eout), dOut = seg(t, 31.6, 32.3);
+  const dop = dIn * (1 - dOut);
+  dash.style.opacity = dop.toFixed(3);
+  dash.style.transform = `translate(${((1 - dIn) * 50).toFixed(1)}px,${(dOut * 20).toFixed(1)}px) scale(${lerp(.975, 1, dIn).toFixed(4)})`;
+  if (dop <= 0) { FLY.forEach(f => f.style.opacity = 0); return; }
+  const count = seg(t, 27.0, 28.5, eout), arrived = t >= 28.75 ? 1 : 0;
+  const key = [LANG, Math.round(count * 400), arrived].join('|');
+  if (key !== dashKey) {
+    dashKey = key;
+    dTotal.textContent = fmtN(TOTAL * count + arrived);
+    dAvg.textContent = fmtN(AVG * count);
+    dPeak.textContent = fmtN(SERIES[PEAK_I] * count); dPeakD.textContent = DATE(PEAK_I);
+    dToday.textContent = fmtN(TODAY * count + arrived);
+    dTipD.textContent = `${TXT[LANG].today} · ${DATE(DAYS - 1)}`;
+    dTipV.textContent = TXT[LANG].unit(fmtN(TODAY + arrived));
+  }
+  const x = dChart; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, CW, CH);
+  x.font = `500 13px ${getComputedStyle(document.body).fontFamily}`; x.textBaseline = 'middle';
+  for (let k = 0; k <= 4; k++) {
+    const v = YMAX * k / 4, y = ptY(v);
+    x.strokeStyle = k ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.14)'; x.lineWidth = 1;
+    x.beginPath(); x.moveTo(PL, Math.round(y) + .5); x.lineTo(CW - PR, Math.round(y) + .5); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.38)'; x.textAlign = 'right'; x.fillText(fmtN(v), PL - 14, y);
+  }
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  [0, 7, 14, 21, 29].forEach(i => { x.fillStyle = 'rgba(255,255,255,.38)'; x.fillText(DATE(i), ptX(i), CH - 8); });
+  const draw = seg(t, 27.0, 28.6, eio);
+  const grow = seg(t, 26.9, 27.9, eout);
+  const vals = SERIES.map((v, i) => i === DAYS - 1 ? v + arrived : v);
+  const pts = vals.map((v, i) => [ptX(i), ptY(v * grow)]);
+  const clipX = PL + PWc * draw;
+  x.save(); x.beginPath(); x.rect(0, 0, clipX + 1, CH); x.clip();
+  const g = x.createLinearGradient(0, PT, 0, PT + PHc); g.addColorStop(0, 'rgba(76,141,255,.32)'); g.addColorStop(1, 'rgba(76,141,255,0)');
+  x.beginPath(); curvePath(x, pts); x.lineTo(pts[DAYS - 1][0], PT + PHc); x.lineTo(pts[0][0], PT + PHc); x.closePath(); x.fillStyle = g; x.fill();
+  x.beginPath(); curvePath(x, pts); x.strokeStyle = '#4C8DFF'; x.lineWidth = 2.6; x.lineJoin = 'round';
+  x.shadowColor = 'rgba(76,141,255,.6)'; x.shadowBlur = 12; x.stroke(); x.shadowBlur = 0;
+  x.restore();
+  if (draw > PEAK_I / (DAYS - 1)) {
+    const a = clamp((draw - PEAK_I / (DAYS - 1)) * 8);
+    x.fillStyle = `rgba(255,255,255,${.9 * a})`; x.beginPath(); x.arc(pts[PEAK_I][0], pts[PEAK_I][1], 3.5, 0, 7); x.fill();
+  }
+  const last = pts[DAYS - 1];
+  if (draw < 1 && draw > 0) {
+    const fi = draw * (DAYS - 1), i0 = Math.floor(fi), u = fi - i0, hy = lerp(pts[i0][1], pts[Math.min(DAYS - 1, i0 + 1)][1], u);
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(clipX, hy, 4.5, 0, 7); x.fill();
+  } else if (draw >= 1) {
+    const pr = seg(t, 28.75, 29.8, eout);
+    if (pr > 0 && pr < 1) { x.strokeStyle = `rgba(76,141,255,${(1 - pr) * .9})`; x.lineWidth = 2; x.beginPath(); x.arc(last[0], last[1], 6 + pr * 26, 0, 7); x.stroke(); }
+    const breathe = 1 + Math.sin(t * 4) * .08;
+    x.fillStyle = 'rgba(76,141,255,.25)'; x.beginPath(); x.arc(last[0], last[1], 11 * breathe, 0, 7); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(last[0], last[1], 5.5, 0, 7); x.fill();
+    x.strokeStyle = '#4C8DFF'; x.lineWidth = 2.5; x.stroke();
+  }
+  const tip = seg(t, 28.85, 29.3, eout);
+  dTip.style.opacity = tip.toFixed(3);
+  dTip.style.transform = `translate(-50%,-100%) translate(${last[0].toFixed(1)}px,${(last[1] - 20 + (1 - tip) * 8).toFixed(1)}px)`;
+  const ca = Math.cos(prot * Math.PI / 180), sa = Math.sin(prot * Math.PI / 180);
+  const sx = px + (-70 * ca - 150 * sa) * psc, sy = py + (-70 * sa + 150 * ca) * psc;
+  const ex = 760 + 40 + last[0], ey = 196 + 660 - 30 - CH + last[1];
+  const cx = (sx + ex) / 2, cy = Math.min(sy, ey) - 260;
+  FLY.forEach((f, k) => {
+    const u = clamp((t - 28.05 + k * .028) / .7); const e = eio(u);
+    const qx = (1 - e) * (1 - e) * sx + 2 * (1 - e) * e * cx + e * e * ex, qy = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * cy + e * e * ey;
+    const vis = u > 0 && u < 1 ? (k ? (1 - k / FLY.length) * .7 : 1) : 0;
+    f.style.transform = `translate(${qx.toFixed(1)}px,${qy.toFixed(1)}px)`; f.style.opacity = vis.toFixed(3);
+  });
+}
+
+/* the phone's camera view */
+function drawView(t, scan2, ent, lk) {
+  const x = view; x.setTransform(2, 0, 0, 2, 0, 0);
+  const Sw = 336, Sh = 744;
+  const g = x.createRadialGradient(Sw / 2, 300, 40, Sw / 2, 330, 520);
+  g.addColorStop(0, '#1d2333'); g.addColorStop(1, '#05060a'); x.fillStyle = g; x.fillRect(0, 0, Sw, Sh);
+  const calm = 1 - lk * .85;
+  const dx = (1 - ent) * 60 + Math.sin(t * 1.3) * 3.2 * calm + Math.sin(t * 3.1) * .8 * calm;
+  const dy = (1 - ent) * -300 + Math.cos(t * 1.7) * 2.6 * calm;
+  const rot = (4 + Math.sin(t * .9) * .5 * calm) * Math.PI / 180;
+  const k = .295, cx = Sw / 2 + dx, cy = 338 + dy;
+  const src = scan2 ? embd : orig;
+  x.save(); x.translate(cx, cy); x.rotate(rot);
+  x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 30; x.shadowOffsetY = 10;
+  x.fillStyle = '#000'; x.fillRect(-W * k / 2, -H * k / 2, W * k, H * k); x.shadowColor = 'transparent';
+  x.drawImage(src, -W * k / 2, -H * k / 2, W * k, H * k);
+  // AI vision: the signal and its grid surface from the centre outwards, then lock
+  if (scan2) {
+    const gr = seg(t, 20.1, 21.25, x => x), gf = 1 - seg(t, 21.65, 22.2);
+    if (gr > 0 && gf > 0) {
+      const nx = W / TILE, ny = H / TILE, maxD = Math.hypot(nx, ny) / 2;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+        const d = Math.hypot(i + .5 - nx / 2, j + .5 - ny / 2) / maxD;
+        const a = clamp((gr * 1.35 - d) / .3) * gf; if (a <= 0) continue;
+        x.globalAlpha = a * .62;
+        x.drawImage(tileCv, (i * TILE - W / 2) * k, (j * TILE - H / 2) * k, TILE * k, TILE * k);
+      }
+      x.globalAlpha = 1;
+    }
+  }
+  x.restore();
+  // lens vignette
+  const v = x.createRadialGradient(Sw / 2, Sh / 2, Sh * .3, Sw / 2, Sh / 2, Sh * .75);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = v; x.fillRect(0, 0, Sw, Sh);
+  // brackets: idle square, then snap to the poster when it is read
+  const breathe = 1 + Math.sin(t * 2.2) * .012 * (1 - lk);
+  const bw = lerp(224, W * k + 20, lk) * breathe, bh = lerp(224, H * k + 20, lk) * breathe;
+  const bcx = lerp(Sw / 2, cx, lk), bcy = lerp(338, cy, lk), brot = lerp(0, rot, lk);
+  const col = lk > 0 ? `rgb(${lerp(255, 52, lk) | 0},${lerp(255, 195, lk) | 0},${lerp(255, 143, lk) | 0})` : '#fff';
+  x.save(); x.translate(bcx, bcy); x.rotate(brot);
+  x.strokeStyle = col; x.lineWidth = 3.2; x.lineCap = 'round';
+  const L = 30, R = 18, hw = bw / 2, hh = bh / 2;
+  for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+    x.beginPath(); x.moveTo(sx * hw, sy * (hh - L));
+    x.lineTo(sx * hw, sy * (hh - R)); x.quadraticCurveTo(sx * hw, sy * hh, sx * (hw - R), sy * hh); x.lineTo(sx * (hw - L), sy * hh); x.stroke();
+  }
+  // haptic ring
+  const ring = scan2 ? seg(t, 21.6, 22.5, eout) : 0;
+  if (ring > 0 && ring < 1) {
+    x.strokeStyle = `rgba(52,195,143,${(1 - ring) * .9})`; x.lineWidth = 2;
+    const s = 1 + ring * .16; rr(x, -hw * s, -hh * s, bw * s, bh * s, 22 * s); x.stroke();
+  }
+  x.restore();
+  // a soft green wash on read
+  if (scan2) { const w = seg(t, 21.55, 21.8) * (1 - seg(t, 21.8, 22.6)); if (w > 0) { x.fillStyle = `rgba(52,195,143,${w * .12})`; x.fillRect(0, 0, Sw, Sh); } }
+}
+
+/* ------------------------------------------------------------------ player */
+const player = $('#player'), stage = $('#stage'), pp = $('#pp'), timeEl = $('#time'), scrub = $('#scrub'), tr = $('#tr'), pl = $('#pl'), hd = $('#hd');
+let t = 0, playing = false, last = 0, ready = false;
+const IC_PLAY = '<svg width="16" height="18" viewBox="0 0 16 18" fill="#fff"><path d="M1 1.2v15.6a1 1 0 0 0 1.5.9l12.6-7.8a1 1 0 0 0 0-1.7L2.5.3A1 1 0 0 0 1 1.2Z"/></svg>';
+const IC_PAUSE = '<svg width="14" height="16" viewBox="0 0 14 16" fill="#fff"><rect x="0" y="0" width="4.5" height="16" rx="1.2"/><rect x="9.5" y="0" width="4.5" height="16" rx="1.2"/></svg>';
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px,${(innerHeight - 1080 * s) / 2}px) scale(${s})`; }
+addEventListener('resize', fit); fit();
+[[0], [3.9], [8.9], [16.2], [18.9], [25.6], [32.2]].forEach(([c]) => { const k = document.createElement('i'); k.className = 'tk'; k.style.left = c / DUR * 100 + '%'; tr.appendChild(k); });
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function ui() {
+  pp.innerHTML = playing ? IC_PAUSE : IC_PLAY;
+  timeEl.textContent = `${fmt(t)} / ${fmt(DUR)}`;
+  pl.style.width = t / DUR * 100 + '%'; hd.style.left = t / DUR * 100 + '%';
+  player.classList.toggle('paused-end', !playing && t >= DUR - .01);
+}
+function setPlaying(p) { playing = p && ready; if (playing && t >= DUR - .01) t = 0; last = performance.now(); ui(); poke(); }
+function seek(v) { t = clamp(v, 0, DUR); render(t); ui(); }
+pp.addEventListener('click', () => setPlaying(!playing));
+$('#bigBtn').addEventListener('click', () => { t = 0; setPlaying(true); });
+stage.addEventListener('click', () => setPlaying(!playing));
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+  if (e.code === 'ArrowRight') seek(t + 2); if (e.code === 'ArrowLeft') seek(t - 2);
+});
+let dragging = false;
+const scrubTo = e => { const r = tr.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * DUR); };
+scrub.addEventListener('pointerdown', e => { dragging = true; scrub.classList.add('drag'); scrub.setPointerCapture(e.pointerId); scrubTo(e); });
+scrub.addEventListener('pointermove', e => { if (dragging) scrubTo(e); });
+scrub.addEventListener('pointerup', () => { dragging = false; scrub.classList.remove('drag'); last = performance.now(); });
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.lang)));
+$('#fsBtn').addEventListener('click', () => { document.fullscreenElement ? document.exitFullscreen() : player.requestFullscreen?.(); });
+let idleT = 0;
+function poke() { player.classList.remove('hide-ui'); clearTimeout(idleT); idleT = setTimeout(() => { if (playing && !dragging) player.classList.add('hide-ui'); }, 2200); }
+addEventListener('pointermove', poke);
+
+function loop(now) {
+  if (playing && !dragging) {
+    t += Math.min(.1, (now - last) / 1000);
+    if (t >= DUR) { t = DUR; playing = false; }
+    render(t); ui();
+  }
+  last = now;
+  requestAnimationFrame(loop);
+}
+window.__seek = v => { setPlaying(false); seek(v); };
+
+const fontsReady = document.fonts ? Promise.race([document.fonts.load('700 100px "Pretendard Variable"').catch(() => {}), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+fontsReady.then(() => {
+  composePoster();
+  applyLang(LANG);
+  ready = true; render(0); ui();
+  setTimeout(() => setPlaying(true), 350);
+  requestAnimationFrame(loop);
+});
+})();
+</script>
+</body>
+</html>
