@@ -189,6 +189,7 @@ main{position:relative;z-index:2}
 .hero{position:relative;height:calc(var(--vh)*100);min-height:620px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 var(--pad) calc(var(--pad) + 6px);color:#fff}
 .hero__row{display:grid;grid-template-columns:1fr minmax(300px,410px);align-items:end;gap:40px;max-width:1360px;width:100%;margin:0 auto}
 .hero__title{font-size:clamp(46px,6.4vw,104px);font-weight:300;letter-spacing:-.05em;line-height:1.06;margin:0}
+html[lang=en] .hero__title{font-size:clamp(52px,8vw,128px);letter-spacing:-.045em}
 .hero__title .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
 .hero__title .ln>span{display:block;transform:translateY(108%);transition:transform 1.5s var(--ease-out)}
 .hero__title .ln:nth-child(2)>span{transition-delay:.1s}
@@ -979,7 +980,7 @@ const I18N = {
   en: {
     'nav.about': 'About', 'nav.how': 'How it works', 'nav.video': 'Video', 'nav.cases': 'Use cases', 'nav.contact': 'Contact',
     'cta.contact': 'Contact us', 'cta.video': 'Watch video',
-    'hero.h1a': 'AI identity', 'hero.h1b': 'solution', 'hero.lead': 'Issue and manage transparent, unique IDs',
+    'hero.h1a': 'AI Identity', 'hero.h1b': 'Framework', 'hero.lead': 'Issue and manage transparent, unique IDs',
     'hero.hint': 'Move your cursor over the image to read its hidden ID', 'hero.scroll': 'Scroll',
     'dive.a': 'Written invisibly,', 'dive.b': 'read by AI vision.',
     'scan.label': 'AI vision', 'scan.s1': 'Isolate signal', 'scan.s2': 'Find the grid', 'scan.s3': 'Stack tiles', 'scan.s4': 'Align', 'scan.s5': 'Recover ID',
